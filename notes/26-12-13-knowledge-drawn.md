@@ -197,3 +197,26 @@ Left on purpose: the stale cached `knowledgeGraph` on thought-map boards (unread
 stored boards — asked first); StyleProps → style rules migration (a data migration — asked first); graph-headless and
 graph-ui-compute `svg-elements.js` look, still read by other kinds (system maps, intent journeys) — goes with steps 4–5.
 Next: rkf-ui (order step 3).
+
+### Looks as data, each over its drawing's vocabulary — the thought map done (2026-12-14)
+
+Decided with the user: a **vocabulary** is a drawing's styling affordance — tokens (what may be set) and targets (what
+a rule may address, always the abstraction's own facts: type, uid, relation, role) — owned by the drawing package,
+importable with no drawing code; vocabularies compose as drawings embed one another. A **look** is only ever a style
+record, kept by vritti-ideator-styles; themes are data there, none in code. What a drawing shows unstyled is each
+token's **initial**, part of the contract (as a CSS property's initial value), drawn under every look.
+
+Done: knowledge-style 1.1.0 (token `initial`, compiled under every style); graph-markup 0.3.3 (initials, the stylesheet
+falling back to them — one source; `port-ring` its own token); ideation-ui 0.4.0–0.4.2 (initials = the yellow note;
+presets.js gone; `show({ …, look })`, `setLook`, `lookOf`; a thought's own look a rule `thought-<uid>` of the board's
+style; lucide and graph-player optional peers so a service can take the vocabulary entry alone); ideator df67b7e
+(boardAccess answers the board's kind); vritti-ideator-styles 8dc803d (looks per vocabulary — thoughtbook from
+rkf-theme, thoughtmap from ideation-ui's entry; a thought map's presets `thoughtmap:default|dark-yellow|white` seeded
+from data, then authored; `migrate:thought-looks` moves each thought's StyleProp into its board's style); wity-app
+210b914 (the map's look loaded, saved, followed — BoardStyleSync over any vocabulary; the edit card in the thought's
+look); wity-thought-player e96bca7 (drawn in its board's look). Each checked in headless Chrome.
+
+Left: after the deploys and migrate:thought-looks — the ideator's StyleProp write path, its populate and the
+vectorspace field, and ideation's `styleProps` mapping removed (old records kept until checked). A thoughtbook's
+presets are still rkf-theme's code: they become data with rkf-ui (order step 3), where rkf-theme's vocabulary moves to
+rkf-ui and rkf-theme goes.
