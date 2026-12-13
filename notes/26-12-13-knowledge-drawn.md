@@ -124,3 +124,9 @@ still break this, and go as the kinds move onto graph-markup:
   onNodeSetTapped, mapEntitiesToD3Vectors, onNodeDoubleClicked.
 - Panels to rewrite as plain DOM over the map's element: action overlay, style overlay (→ style records), context
   menu, query bar, several-thoughts panel, actions panel, playback timeline, cinematic intro.
+
+### Runs in the base graph (step 1) — done
+
+- graph-headless 0.4.4: has-input / input-of, has-output / output-of are core relations (RO:0002233/0002352/0002234/0002353) — what a process (an occurant) took and made.
+- rkf-core 4.1.1: a section keeps its runs in `runs` (rkf-run: `_uid`, `ref` = its record's id where a store keeps one, prompt, status of RUN_STATUSES, createdAt/startedAt/completedAt/erroredAt, pos); a run's inputs and outputs are the section's connectors by has-input / has-output. `hypothesis` is a card role. The validator checks runs.
+- Storage shape is unchanged: 4.1.0 re-keyed nodes by `_uid` and stored links as edges, which changed every stored board's graph and so failed wity-authoring's re-save guard (3 tests on real boards). 4.1.1 restored the 4.0 codec plus the `runs` list; authoring 201/201, its six reference boards save to the same bytes. Rule: **how a document is stored never changes shape for an existing board** — a graph of cards + runs + links for drawing is built from the document by what draws it (step 3), not stored.
