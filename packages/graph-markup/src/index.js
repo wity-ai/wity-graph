@@ -8,7 +8,7 @@
  *   drawNode(node, ctx)            one node's <foreignObject> (a mounted graph patches node by node)
  *   drawEdge(edge, ctx)            one link's <path>, or '' when either end is not placed
  *   drawPorts(node, ctx), portsOf  where links meet a node (its type's ports), each a <circle> carrying the node's type and
- *                                  variant — so a style colours them as its node, and a kind hides those it has no use for
+ *                                  kind and role — so a style colours them as its node, and a kind hides those it has no use for
  *   graphContext(graph, options?)  the ctx those take: { graph, box(uid), content(node), children(node, rel), drawers }
  *   escapeHtml, escapeAttr         for drawers
  *
@@ -54,18 +54,22 @@ export function graphContext(graph, { drawers = {}, place = ownPlace } = {}) {
             .filter((e) => rel === undefined || e.data?.rel === rel)
             .sort((a, b) => (a.data?.index ?? a.data?.order ?? 0) - (b.data?.index ?? b.data?.order ?? 0))
             .map((e) => graph.getNode(e.targetUid)).filter(Boolean)
-            .map((child) => `<div class="kg-child" data-node-uid="${escapeAttr(child.uid)}" data-node-type="${escapeAttr(child.type)}">${ctx.content(child)}</div>`)
+            .map((child) => `<div class="kg-child" data-node-uid="${escapeAttr(child.uid)}" data-node-type="${escapeAttr(child.type)}"${kindAttr(child)}>${ctx.content(child)}</div>`)
             .join(''),
     };
     return ctx;
 }
 
-const variantAttr = (node) => (node.data?.variant ? ` data-variant="${escapeAttr(node.data.variant)}"` : '');
+/** What a node means in its domain — its role (a card's: claim, hypothesis …), where its graph says. */
+const roleAttr = (node) => (node.data?.role ? ` data-node-role="${escapeAttr(node.data.role)}"` : '');
+/** What a node is in Basic Formal Ontology, where its graph says (continuant: it persists; occurant: it happens). */
+const KINDS = new Set(['continuant', 'occurant']);
+const kindAttr = (node) => (KINDS.has(node.data?.kind) ? ` data-node-kind="${node.data.kind}"` : '');
 
 export function drawNode(node, ctx) {
     const b = ctx.box(node.uid);
     if (!b) return '';
-    return `<foreignObject class="kg-node" data-node-uid="${escapeAttr(node.uid)}" data-node-type="${escapeAttr(node.type)}"${variantAttr(node)}`
+    return `<foreignObject class="kg-node" data-node-uid="${escapeAttr(node.uid)}" data-node-type="${escapeAttr(node.type)}"${kindAttr(node)}${roleAttr(node)}`
         + ` x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="kg-node-body">`
         + `${ctx.content(node)}</div></foreignObject>`;
 }
@@ -86,7 +90,7 @@ export function portsOf(node, ctx) {
     return getPortDots({ ...node, ...b }, getNodeTypeConfig).filter((p) => Number.isFinite(p.x)).map((p) => {
         const key = `${node.uid}:${p.portId}`;
         return [key, `<circle class="kg-port" data-port="${escapeAttr(key)}" data-node-uid="${escapeAttr(node.uid)}"`
-            + ` data-node-type="${escapeAttr(node.type)}"${variantAttr(node)} data-side="${p.side}" cx="${p.x}" cy="${p.y}" r="7"/>`];
+            + ` data-node-type="${escapeAttr(node.type)}"${kindAttr(node)}${roleAttr(node)} data-side="${p.side}" cx="${p.x}" cy="${p.y}" r="7"/>`];
     });
 }
 

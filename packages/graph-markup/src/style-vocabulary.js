@@ -25,8 +25,9 @@ export const STYLE_VOCABULARY = Object.freeze({
     }),
     targets: Object.freeze({
         node: Object.freeze({ attr: 'data-node-type', pattern: /^[a-z][a-z0-9-]*$/, any: true }),
+        kind: Object.freeze({ attr: 'data-node-kind', values: Object.freeze(['continuant', 'occurant']) }),
         edge: Object.freeze({ attr: 'data-edge-type', pattern: /^[a-z][a-z0-9:-]*$/, any: true,
             tokens: Object.freeze(['edge-color', 'edge-width']) }),
-        variant: Object.freeze({ attr: 'data-variant', pattern: /^[a-z][a-z0-9-]*$/ }),
+        role: Object.freeze({ attr: 'data-node-role', pattern: /^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?$/, any: true }),
     }),
 });

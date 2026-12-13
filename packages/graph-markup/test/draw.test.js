@@ -7,7 +7,7 @@ import { GRAPH_CSS } from '../src/index.js';
 
 const g = () => {
     const graph = new GraphAbstract();
-    graph.addNode({ uid: 'a', type: 'continuant', label: 'A <b>', data: { x: 0, y: 0, w: 100, h: 50, variant: 'evidence' } });
+    graph.addNode({ uid: 'a', type: 'continuant', label: 'A <b>', data: { x: 0, y: 0, w: 100, h: 50, role: 'evidence', kind: 'continuant' } });
     graph.addNode({ uid: 'b', type: 'continuant', label: 'B', data: { x: 200, y: 0, w: 100, h: 50 } });
     graph.addNode({ uid: 'p', type: 'para', label: 'inside' });
     graph.addEdge({ uid: 'e', srcUid: 'a', targetUid: 'b', type: 'rkf:supports' });
@@ -18,7 +18,8 @@ const g = () => {
 test('places nodes, draws links between placed ends, escapes, skips nesting', () => {
     const { html, width, height } = drawGraph(g());
     assert.equal(width, 348); assert.equal(height, 98);
-    assert.match(html, /data-node-uid="a"[^>]*data-variant="evidence"/);
+    assert.match(html, /data-node-uid="a"[^>]*data-node-kind="continuant"[^>]*data-node-role="evidence"/);
+    assert.match(html, /class="kg-port"[^>]*data-node-uid="a"[^>]*data-node-kind="continuant" data-node-role="evidence"/);
     assert.match(html, /A &lt;b&gt;/);
     assert.equal((html.match(/class="kg-edge"/g) || []).length, 1);
     assert.match(html, /data-edge-type="rkf:supports" d="M/);
