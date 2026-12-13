@@ -1,0 +1,106 @@
+/**
+ * A knowledge graph drawn — pure: a graph in, markup out; no DOM and no framework (as scene-page is for a scene).
+ * The graph is graph-headless's (any object answering getNodes / getEdges: a GraphAbstract, a view of one); a link's
+ * route is graph-headless's link geometry. Only the drawing of them is here. What a node of a kind shows is the kind's:
+ * it gives a drawer for its node types. The look is the `graph` style vocabulary's CSS variables (./style-vocabulary).
+ *
+ *   drawGraph(graph, options?)     { width, height, html }: one <svg> — links, then a <foreignObject> per placed node
+ *   drawNode(node, ctx)            one node's <foreignObject> (a mounted graph patches node by node)
+ *   drawEdge(edge, ctx)            one link's <path>, or '' when either end is not placed
+ *   graphContext(graph, options?)  the ctx those take: { graph, box(uid), content(node), children(node, rel), drawers }
+ *   escapeHtml, escapeAttr         for drawers
+ *
+ * options
+ *   drawers   { [nodeType]: (node, ctx) => html } — a type with none is drawn as its label, so nothing goes unseen
+ *   place     (node) => { x, y, w, h } | null — where a node sits; default: the node's own (x/y/w/h, or data.x…), its
+ *             type's size when it states none. null: not placed (drawn only inside what contains it)
+ *   edges     (edge) => boolean — which links are drawn as lines (default: all but `contains`, which is nesting)
+ *   pad       the margin round the drawn graph (default 24)
+ */
+import { computeNodeLinkPath, getNodeTypeConfig } from '@wity/graph-headless';
+
+export const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const escapeAttr = (s) => escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : undefined);
+const NESTING = 'contains';
+
+/** Where a node sits by its own word: x/y/w/h on it, or in its data; its type's size when it gives none. */
+export function ownPlace(node) {
+    const d = node.data ?? {};
+    const x = num(node.movedX ?? node.x ?? d.x), y = num(node.movedY ?? node.y ?? d.y);
+    if (x === undefined || y === undefined) return null;
+    const { layout = {} } = getNodeTypeConfig(node.type) ?? {};
+    return { x, y, w: num(node.w ?? d.w) ?? layout.width ?? 200, h: num(node.h ?? d.h) ?? layout.height ?? 80 };
+}
+
+const labelDrawer = (node, ctx) => `<div class="kg-label">${ctx.escape(node.label || node.data?.label || node.uid)}</div>`;
+
+export function graphContext(graph, { drawers = {}, place = ownPlace } = {}) {
+    const boxes = new Map();
+    const box = (uid) => {
+        if (!boxes.has(uid)) { const n = graph.getNode(uid); boxes.set(uid, n ? place(n) : null); }
+        return boxes.get(uid);
+    };
+    const ctx = {
+        graph, drawers, box,
+        escape: escapeHtml, attr: escapeAttr,
+        /** What a node shows: its kind's drawing of it, or its label. */
+        content: (node) => (drawers[node.type] ?? labelDrawer)(node, ctx),
+        /** What a node contains (contains links, in their order, of one rel when named), each drawn. */
+        children: (node, rel) => graph.getOutgoing(node.uid, NESTING)
+            .filter((e) => rel === undefined || e.data?.rel === rel)
+            .sort((a, b) => (a.data?.index ?? a.data?.order ?? 0) - (b.data?.index ?? b.data?.order ?? 0))
+            .map((e) => graph.getNode(e.targetUid)).filter(Boolean)
+            .map((child) => `<div class="kg-child" data-node-uid="${escapeAttr(child.uid)}" data-node-type="${escapeAttr(child.type)}">${ctx.content(child)}</div>`)
+            .join(''),
+    };
+    return ctx;
+}
+
+const variantAttr = (node) => (node.data?.variant ? ` data-variant="${escapeAttr(node.data.variant)}"` : '');
+
+export function drawNode(node, ctx) {
+    const b = ctx.box(node.uid);
+    if (!b) return '';
+    return `<foreignObject class="kg-node" data-node-uid="${escapeAttr(node.uid)}" data-node-type="${escapeAttr(node.type)}"${variantAttr(node)}`
+        + ` x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="kg-node-body">`
+        + `${ctx.content(node)}</div></foreignObject>`;
+}
+
+export function drawEdge(edge, ctx) {
+    const s = ctx.box(edge.srcUid), t = ctx.box(edge.targetUid);
+    if (!s || !t) return '';
+    const src = ctx.graph.getNode(edge.srcUid), tgt = ctx.graph.getNode(edge.targetUid);
+    const d = computeNodeLinkPath({ type: src.type, ...s }, { type: tgt.type, ...t }, getNodeTypeConfig,
+        edge.data?.srcPort ?? 'out', edge.data?.targetPort ?? 'in');
+    return `<path class="kg-edge" data-edge-uid="${escapeAttr(edge.uid)}" data-edge-type="${escapeAttr(edge.type)}" d="${escapeAttr(d)}"/>`;
+}
+
+export function drawGraph(graph, { edges = (e) => e.type !== NESTING, pad = 24, ...options } = {}) {
+    const ctx = graphContext(graph, options);
+    const nodes = graph.getNodes().filter((n) => ctx.box(n.uid));
+    if (!nodes.length) return { width: 0, height: 0, html: '' };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const n of nodes) {
+        const b = ctx.box(n.uid);
+        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h);
+    }
+    x0 -= pad; y0 -= pad;
+    const width = x1 + pad - x0, height = y1 + pad - y0;
+    const lines = graph.getEdges().filter(edges).map((e) => drawEdge(e, ctx)).join('');
+    const html = `<svg class="kg-graph" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${width} ${height}" width="${width}" height="${height}">`
+        + `<g class="kg-edges">${lines}</g><g class="kg-nodes">${nodes.map((n) => drawNode(n, ctx)).join('')}</g></svg>`;
+    return { width, height, html };
+}
+
+/** The drawing's own rules: every look a variable of the graph vocabulary, so a board style sets it. */
+export const GRAPH_CSS = `
+.kg-graph { background: var(--kg-paper, transparent); font-family: var(--kg-font, inherit); color: var(--kg-ink, inherit); overflow: visible; }
+.kg-edge { fill: none; stroke: var(--kg-edge-color, #94a3b8); stroke-width: var(--kg-edge-width, 1.5px); }
+.kg-node-body { box-sizing: border-box; width: 100%; height: 100%; background: var(--kg-node-fill, #fff);
+  border: 1px solid var(--kg-node-border, #e2e8f0); border-radius: var(--kg-node-radius, 8px); overflow: hidden; }
+.kg-node[aria-selected="true"] .kg-node-body { box-shadow: inset 0 0 0 2px var(--kg-selected, #f97316); }
+.kg-port { fill: var(--kg-port-color, #f97316); }
+.kg-label { padding: 8px 10px; }
+`;

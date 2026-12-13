@@ -1,0 +1,76 @@
+# A knowledge graph drawn — L0 drawing for `<wity-knowledge>`
+
+Date: 2026-12-13
+
+## Why
+
+A chain of thought is a `<wity-knowledge>` document, as a composition is a `<wity-scene>` (26-08-29). The composition
+stack draws any scene with pure packages — `scene-page` (2D), `scene-three` (3D): a scene in, markup out, no DOM, no
+framework — and every kind (design, video, slides, quest) and every surface (the studios, exhibit, the players) is a
+thin layer over them. The knowledge stack has the model (`graph-headless`), time (`graph-player`), geometry and DOM
+bindings (`graph-ui-compute`), but nothing that draws a knowledge graph. So each kind drew itself, and each surface
+again:
+
+| Kind | Drawn by | Framework |
+|---|---|---|
+| thought map | `ideation-ui` (one copy since 2026-12-13; two forks before) | Muffin, Tailwind |
+| thoughtbook | wity-app `content-card.js`, and again the notebook viewer `read-only-card.js` | each app's |
+| system map | `system-ui` painter, wrapped twice (wity-app `system-renderer.js`, viewer `system-embed.js`) | mixed |
+| workbook | `workbook-ui` | none |
+
+## Layers
+
+| Layer | Composition | Chain of thought |
+|---|---|---|
+| L0 model | scene-core | graph-headless |
+| L0 time | scene-player | graph-player |
+| **L0 drawing (pure)** | scene-page, scene-three | **graph-markup** (new) |
+| **L0 mounting (DOM, no framework)** | each studio / player | **graph-ui-compute `mountGraph`** (new) |
+| kinds | the same scene drawn differently | own abstractions over L0: rkf-core, ideation, system-core, workbook |
+| kind drawing | jity-cinema-player, jity-vibe-player … | drawers each kind gives L0 (ideation-ui, rkf-ui, system-ui, workbook-ui) |
+| looks | in the scene | knowledge-style: a vocabulary per drawing, a style record per board |
+| surfaces | studios, exhibit | wity-app, chainofthought-viewers |
+
+## L0 drawing — `@wity-ai/graph-markup`
+
+Pure and isomorphic: a graph in, markup out. No DOM, no framework, no look of its own beyond CSS variables.
+
+- `drawGraph(graph, { drawers, place, edges, view })` → `{ width, height, html }` — one `<svg>`: links (paths), ports,
+  and a `<foreignObject data-node-uid>` per placed node holding what its kind draws.
+- `drawNode(node, ctx)`, `drawEdge(edge, ctx)` — the same pieces one at a time, so a mounted graph patches only what
+  changed.
+- **drawers** — `{ [nodeType]: (node, ctx) => html }`, given by the kinds. `ctx.children(node, rel)` draws what a node
+  contains (a card's blocks, by `contains` links in order); `ctx.escape`, `ctx.attr` keep markup safe. A node type with
+  no drawer is drawn as its label, so nothing is ever lost from view.
+- **place** — where a node sits: `(node) => { x, y, w, h }`. The default reads the node's own (`data.x … data.h`); a kind
+  passes its layout (`computeLayout` for a thought map). A node not placed is drawn only inside its container.
+- **looks** — classes and `data-` attributes only (`data-node-type`, `data-edge-type`, `data-variant`); colours, widths,
+  radii are `--kg-*` variables of the `graph` vocabulary (`@wity-ai/knowledge-style`), so a board's style record styles
+  every kind the same way.
+
+## L0 mounting — `mountGraph` in `@wity-ai/graph-ui-compute`
+
+`mountGraph(element, { draw, interactive })` → `{ update(graph), select(uids), destroy() }`. Framework-agnostic DOM: it
+puts `drawGraph`'s pieces on the page with `keyedJoin`, binds pan/zoom, selection, drag and port drag (the bindings
+already here), and tells what happens as DOM events on the element (`kg-select`, `kg-move`, `kg-link`, `kg-action`).
+A surface listens to those — a Muffin page, a React app or plain script alike.
+
+## Kinds over it
+
+- **thought map** — `ideation-ui` becomes framework-agnostic: drawers for its node types (thought, run, composition,
+  choices, media, action, placeholder) and its own controls (timeline, question bar, action overlays) as plain DOM,
+  mounted with `mountGraph`. wity-app and the thought player keep only their loading and what they do with its events.
+- **thoughtbook** — `rkf-ui` (new, in wity-rkf): drawers for a thoughtbook's nodes (card, its blocks: text, math,
+  mermaid, callouts, embeds). An embed draws the embedded kind with that kind's drawers. wity-app's editor draws with
+  it and adds editing on top; the notebook viewer draws with it alone.
+- **system map, workbook, decisions** — their `-ui` packages give drawers; the two system-map wrappers go.
+
+## Order
+
+1. graph-markup + mountGraph (L0), with tests.
+2. ideation-ui on L0, framework-agnostic; wity-app and the thought player onto it.
+3. rkf-ui; the notebook viewer, then wity-app's editor, onto it; the two rkf-styles.css merged into rkf-theme.
+4. system-ui wrappers into system-ui.
+5. chainofthought-viewers: the notebook viewer and the thought player, thin, in one repo.
+
+Each step is released and its consumers moved before the next; each is seen in a browser against what is live.
