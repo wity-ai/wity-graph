@@ -86,3 +86,18 @@ still break this, and go as the kinds move onto graph-markup:
   stroke, width, dash. Only geometry (sizes, port positions) belongs there; the look moves to the graph vocabulary
   (`port-color`, `edge-color`, `edge-width`, a rule per edge type) when ideation-ui stops reading them.
 - rkf-core `utils/plot-view.js` — draws a curve as SVG inside the symbolic package; moves to rkf-ui.
+- @wity-ai/ideation `node-types.js` — the composition node's port colours and the composition links' colours (by media
+  kind); and ideation-ui's own registrations (action, media, media-lg, choices) carry port colours. Geometry stays;
+  colours become thoughtmap rules (an edge rule per composition link type).
+- vritti-ideator `StyleProps` — a thought's own look (header and body colour, sizes) kept in a record of its own; it
+  becomes a rule on the board's style record addressed to the thought's uid, the style overlay writes that, and the
+  old records are migrated (kept until checked).
+
+## Progress
+
+- 2026-12-13: graph-markup 0.2.0 (nodes, links, link points, the graph vocabulary) and graph-ui-compute 0.2.21
+  (mountGraph: patching, pan/zoom, select, drag, drag-to-link, typing, actions) released and checked in Chrome.
+- 2026-12-13: ideation-ui's drawers for every node kind, the thoughtmap vocabulary and its default look (wity-ideation
+  0f77b22), drawn in Chrome beside the current map. Next: the map's controller on mountGraph (selection overlays,
+  context menu, query bar, playback and timeline, cinematic intro, fold), the style overlay onto style records, then
+  wity-app and the thought player onto it.
