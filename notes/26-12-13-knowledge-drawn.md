@@ -74,3 +74,15 @@ A surface listens to those — a Muffin page, a React app or plain script alike.
 5. chainofthought-viewers: the notebook viewer and the thought player, thin, in one repo.
 
 Each step is released and its consumers moved before the next; each is seen in a browser against what is live.
+
+## The symbolic graph holds no look
+
+A chain of thought's graph is symbolic; how it looks is a separate ontology (knowledge-style: a drawing declares a
+vocabulary, a board keeps a style record beside it, in vritti-ideator-styles), joined only where a drawing reads the
+graph's own facts (a node's type, a link's relation, a thought's variant) as the targets a style addresses. Three places
+still break this, and go as the kinds move onto graph-markup:
+
+- graph-headless `ontology/node-types.js` — port colours and radii, `nodeClass` ('color-primary'); `link-types.js` —
+  stroke, width, dash. Only geometry (sizes, port positions) belongs there; the look moves to the graph vocabulary
+  (`port-color`, `edge-color`, `edge-width`, a rule per edge type) when ideation-ui stops reading them.
+- rkf-core `utils/plot-view.js` — draws a curve as SVG inside the symbolic package; moves to rkf-ui.
