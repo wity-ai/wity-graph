@@ -19,7 +19,9 @@ export const STYLE_VOCABULARY = Object.freeze({
         'edge-color': { type: 'color' },
         'edge-width': { type: 'length', max: 12 },
         'port-color': { type: 'color' },
+        'port-radius': { type: 'length', max: 24 },
         'selected': { type: 'color' },       // the ring around what is selected
+        'link-draft': { type: 'color' },     // a link being drawn, before it is dropped
     }),
     targets: Object.freeze({
         node: Object.freeze({ attr: 'data-node-type', pattern: /^[a-z][a-z0-9-]*$/, any: true }),

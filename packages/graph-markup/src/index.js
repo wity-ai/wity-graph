@@ -7,6 +7,8 @@
  *   drawGraph(graph, options?)     { width, height, html }: one <svg> — links, then a <foreignObject> per placed node
  *   drawNode(node, ctx)            one node's <foreignObject> (a mounted graph patches node by node)
  *   drawEdge(edge, ctx)            one link's <path>, or '' when either end is not placed
+ *   drawPorts(node, ctx), portsOf  where links meet a node (its type's ports), each a <circle> carrying the node's type and
+ *                                  variant — so a style colours them as its node, and a kind hides those it has no use for
  *   graphContext(graph, options?)  the ctx those take: { graph, box(uid), content(node), children(node, rel), drawers }
  *   escapeHtml, escapeAttr         for drawers
  *
@@ -17,7 +19,7 @@
  *   edges     (edge) => boolean — which links are drawn as lines (default: all but `contains`, which is nesting)
  *   pad       the margin round the drawn graph (default 24)
  */
-import { computeNodeLinkPath, getNodeTypeConfig } from '@wity/graph-headless';
+import { computeNodeLinkPath, getNodeTypeConfig, getPortDots } from '@wity/graph-headless';
 
 export const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const escapeAttr = (s) => escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -77,6 +79,19 @@ export function drawEdge(edge, ctx) {
     return `<path class="kg-edge" data-edge-uid="${escapeAttr(edge.uid)}" data-edge-type="${escapeAttr(edge.type)}" d="${escapeAttr(d)}"/>`;
 }
 
+/** A node's link points, each [key, markup] — the key (`uid:port`) names it, so a mounted graph patches them one by one. */
+export function portsOf(node, ctx) {
+    const b = ctx.box(node.uid);
+    if (!b) return [];
+    return getPortDots({ ...node, ...b }, getNodeTypeConfig).filter((p) => Number.isFinite(p.x)).map((p) => {
+        const key = `${node.uid}:${p.portId}`;
+        return [key, `<circle class="kg-port" data-port="${escapeAttr(key)}" data-node-uid="${escapeAttr(node.uid)}"`
+            + ` data-node-type="${escapeAttr(node.type)}"${variantAttr(node)} data-side="${p.side}" cx="${p.x}" cy="${p.y}" r="7"/>`];
+    });
+}
+
+export const drawPorts = (node, ctx) => portsOf(node, ctx).map(([, html]) => html).join('');
+
 export function drawGraph(graph, { edges = (e) => e.type !== NESTING, pad = 24, ...options } = {}) {
     const ctx = graphContext(graph, options);
     const nodes = graph.getNodes().filter((n) => ctx.box(n.uid));
@@ -90,7 +105,8 @@ export function drawGraph(graph, { edges = (e) => e.type !== NESTING, pad = 24, 
     const width = x1 + pad - x0, height = y1 + pad - y0;
     const lines = graph.getEdges().filter(edges).map((e) => drawEdge(e, ctx)).join('');
     const html = `<svg class="kg-graph" xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${y0} ${width} ${height}" width="${width}" height="${height}">`
-        + `<g class="kg-edges">${lines}</g><g class="kg-nodes">${nodes.map((n) => drawNode(n, ctx)).join('')}</g></svg>`;
+        + `<g class="kg-edges">${lines}</g><g class="kg-nodes">${nodes.map((n) => drawNode(n, ctx)).join('')}</g>`
+        + `<g class="kg-ports">${nodes.map((n) => drawPorts(n, ctx)).join('')}</g></svg>`;
     return { width, height, html };
 }
 
@@ -101,6 +117,10 @@ export const GRAPH_CSS = `
 .kg-node-body { box-sizing: border-box; width: 100%; height: 100%; background: var(--kg-node-fill, #fff);
   border: 1px solid var(--kg-node-border, #e2e8f0); border-radius: var(--kg-node-radius, 8px); overflow: hidden; }
 .kg-node[aria-selected="true"] > .kg-node-body:has(> .kg-label) { box-shadow: inset 0 0 0 2px var(--kg-selected, #f97316); }
-.kg-port { fill: var(--kg-port-color, #f97316); }
+.kg-port { fill: var(--kg-port-color, #6b7280); r: var(--kg-port-radius, 7px); stroke: var(--kg-paper, #fff); stroke-width: 1.5; opacity: .35;
+  transition: opacity 120ms ease; pointer-events: none; }
+.kg-port[data-hot] { opacity: 1; }
+.kg-port[data-side="output"] { pointer-events: auto; cursor: crosshair; }
+.kg-link-draft { fill: none; stroke: var(--kg-link-draft, #6366f1); stroke-width: 1.5px; stroke-dasharray: 6 4; pointer-events: none; }
 .kg-label { padding: 8px 10px; }
 `;
