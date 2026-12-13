@@ -101,3 +101,26 @@ still break this, and go as the kinds move onto graph-markup:
   0f77b22), drawn in Chrome beside the current map. Next: the map's controller on mountGraph (selection overlays,
   context menu, query bar, playback and timeline, cinematic intro, fold), the style overlay onto style records, then
   wity-app and the thought player onto it.
+- 2026-12-13: graph-player 0.3.0 — the thought map's own replay scheduler (GraphPlayerManager) duplicated it; what it
+  had that graph-player lacked (structure order without times, speed while playing, a gap floor, seek by progress,
+  appeared counts) is now in graph-player, and the map will replay through it. mountGraph 0.2.22: hide/show (a replay
+  reveals by these), marks kept across redraws (highlighted), hideType (a layer), kg-view, canvas/panZoom.
+
+### The controller, as surveyed (ideation-ui index.js and its panels)
+
+- One plain class, `ThoughtMap(element, { host })`: today's public methods by the same names (addOrUpdateNodeVectors,
+  removeNodeVectorsAndRenderGraph, setDefaultActions, setStyleOverlayEnabled, playGraph, setLayerVisible, panToVector,
+  panAndZoomToLoc, setZoom, fitToContent, getCurrentZoom/Pan, getViewBox, onZoomChange, screenCoordsToSvgCoords,
+  fadeDismiss, getChildren/Descendants/ParentVectors, searchGraph); `host` takes the hooks the components called by
+  getParent() (onVectorAction, onVectorSelectionUpdate, editVectorLabelsAndContent, confirmAction, onActionNodeClicked,
+  onVectorContentUpdate, onVectorSpatialUpdate, onVectorsStyleUpdate, onNewNodeVector, restartOccurant,
+  onCustomQueryBarSubmit, onGraphPlaybackComplete/Stopped, replayGraph, notifyNotAvailable…), so a Muffin page passes
+  itself. getVectorInterface(uid) — the one Muffin reach the apps make (setStatusText, select, reading a thought) —
+  becomes setStatusText(uid, text), select(uids), getNode(uid).
+- Data stays in GraphStore; the map hands graph-markup a read-only view of it in the knowledge graph's shape
+  ({ uid, type, label: title, data: the record }), built once per update.
+- Unreachable today (to prove by name across both apps, then leave out): showGraphCtxMenu / showVectorCtxMenu
+  (Muffin.GlobalContextMenu), the auto-link placeholder links, highlightLinksToNode (sets a colour nothing reads),
+  onNodeSetTapped, mapEntitiesToD3Vectors, onNodeDoubleClicked.
+- Panels to rewrite as plain DOM over the map's element: action overlay, style overlay (→ style records), context
+  menu, query bar, several-thoughts panel, actions panel, playback timeline, cinematic intro.
