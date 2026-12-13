@@ -130,3 +130,11 @@ still break this, and go as the kinds move onto graph-markup:
 - graph-headless 0.4.4: has-input / input-of, has-output / output-of are core relations (RO:0002233/0002352/0002234/0002353) — what a process (an occurant) took and made.
 - rkf-core 4.1.1: a section keeps its runs in `runs` (rkf-run: `_uid`, `ref` = its record's id where a store keeps one, prompt, status of RUN_STATUSES, createdAt/startedAt/completedAt/erroredAt, pos); a run's inputs and outputs are the section's connectors by has-input / has-output. `hypothesis` is a card role. The validator checks runs.
 - Storage shape is unchanged: 4.1.0 re-keyed nodes by `_uid` and stored links as edges, which changed every stored board's graph and so failed wity-authoring's re-save guard (3 tests on real boards). 4.1.1 restored the 4.0 codec plus the `runs` list; authoring 201/201, its six reference boards save to the same bytes. Rule: **how a document is stored never changes shape for an existing board** — a graph of cards + runs + links for drawing is built from the document by what draws it (step 3), not stored.
+
+### One graph over the ideator's storages (step 2) — done
+
+- vritti-ideator c8c5b5a: a thought map (application 'ideation' or none) reads as a thoughtbook built live from its records (`KnowledgeGraphOps.thoughtMapDocument`): card per Thought (uid = puid), run per CognitiveOccurant (ref = puid), has-input (cause / objectOfAction / targets) and has-output (a thought's cause) links. Never stored; `saveSnapshot` refuses a thought map; a document-kept board with none reads "" at rev 0 without writing (fixes the first-save-stale bug the old flat first build caused).
+- Old flat `knowledgeGraph` caches on thought-map boards are left in place, unread (remove once checked).
+- rkf-core 4.1.2: validate accepts block cards without `type`.
+- wity-mcp d669d72: board_get_knowledge describes it. **Deploys:** the ideator atom and wity-mcp (user's).
+- Next: step 3 — the drawer builds cards + runs + links into a graph for graph-markup; the thought map becomes that view.
