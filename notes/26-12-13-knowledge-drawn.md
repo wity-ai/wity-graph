@@ -138,3 +138,12 @@ still break this, and go as the kinds move onto graph-markup:
 - rkf-core 4.1.2: validate accepts block cards without `type`.
 - wity-mcp d669d72: board_get_knowledge describes it. **Deploys:** the ideator atom and wity-mcp (user's).
 - Next: step 3 — the drawer builds cards + runs + links into a graph for graph-markup; the thought map becomes that view.
+
+### Drawing a thoughtbook's cards and runs (step 3) — first half done
+
+- @wity-ai/ideation 0.5.1 `thoughtMapDocument` (also `./document`): the one records/thoughts → thoughtbook mapping; the ideator (8dcbe8d, 43d0343) only turns record ids into puids and populates run positions.
+- rkf-core 4.2.1 `sectionGraph(doc, sectionId?)`: a section as a GraphAbstract to draw — cards (data.kind continuant) and runs (occurant), links by role; look left out; never stored.
+- graph-markup 0.3.1: `data-node-kind` / `data-node-role` (from data) replace `data-variant`; an unregistered type is shaped as its kind (size, ports, paths).
+- ideation-ui 0.2.0 `./draw`: `thoughtMapDrawers(view)` for `rkf-env` (cardAsThought) and `rkf-run`, plus the map's own media/composition/choices/action/placeholder; `thoughtMapPlace`; CSS keyed on kind; roles are style rules, the old look-variants are presets (default, darkYellow, white); port colour = graph.port-color per role.
+- Verified in headless Chrome from records: three looks, roles, run statuses, select/tools, edit, hover ports, link, move; no errors.
+- Next (second half): the thought-map controller on mountGraph with today's public method names (addOrUpdateNodeVectors → document updates, select, panToVector, setZoom, playGraph via graph-player, fitToContent …), streaming (thoughts → thoughtMapDocument client-side), panels as plain DOM, then wity-app visual-ideation-page / thought player switch, verified against live.
