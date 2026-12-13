@@ -172,3 +172,28 @@ What the switch still needs, found by reading the old component (index.js, graph
 - Replay: @wity/graph-player over the graph + view.hide/show (the old GraphPlayerManager is a DOM-only copy of it).
 - Kept as they are: the panels (Muffin components — chrome of the Muffin element, no ontology in them), the element
   `<knowledge-graph-v2>` and the page-facing names for pan/zoom/select/status/edges/layers/replay.
+
+### Step 3 (the thought map on L0) — done (2026-12-13)
+
+Released: graph-ui-compute 0.2.23 (backdrop, link marks, right-click `kg-context`, `view.svg`); ideation 0.6.0/0.6.1
+(IdeationGraph is the one source: `document()`, `compositions()`, `setMorphSteps`, `removeVectors`; the composition
+type geometry only); ideation-ui 0.3.0/0.3.1 (`<knowledge-graph-v2>` on mountGraph: `show({ document, nodes, edges,
+thoughts, look })`, events to the page as calls; the old renderer, nodes/*, managers, config/* and `./node-themes` gone).
+
+Moved: wity-app 1ed44b1/f113bcc (visual-ideation-page, the welcome as records + beside-nodes, edit card without
+variants), wity-thought-player 5e75697/5532a38, vritti-ideator 45bb143/e320440 (reads thought maps with 0.6's mapping:
+the map's own frame). One copy of each package in every consumer.
+
+Gains, found while porting: links drawn between thoughts are saved (were drawn only); right-click Delete deletes
+(was screen-only); Retry re-asks a failed run (called a method the page lacked); a new thought is never drawn twice;
+a node's own size is kept unplaced.
+
+Verified in headless Chrome: the editing page built with the app's own config and CSS, services stood in by a real
+265-record board (edit via the card, move, link, stream, timeout path, Retry, look, delete, add, the welcome and its
+choices); the player built the same way, fitted map compared to the build before (same shape). Not yet seen against
+live: needs the deploys of wity-app, wity-thought-player and the ideator.
+
+Left on purpose: the stale cached `knowledgeGraph` on thought-map boards (unread since step 2; removal is a write to
+stored boards — asked first); StyleProps → style rules migration (a data migration — asked first); graph-headless and
+graph-ui-compute `svg-elements.js` look, still read by other kinds (system maps, intent journeys) — goes with steps 4–5.
+Next: rkf-ui (order step 3).
