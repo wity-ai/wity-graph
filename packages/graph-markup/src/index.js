@@ -123,4 +123,6 @@ export const GRAPH_CSS = `
 .kg-port[data-side="output"] { pointer-events: auto; cursor: crosshair; }
 .kg-link-draft { fill: none; stroke: var(--kg-link-draft, #6366f1); stroke-width: 1.5px; stroke-dasharray: 6 4; pointer-events: none; }
 .kg-label { padding: 8px 10px; }
+.kg-node, .kg-edge { transition: opacity 260ms ease; }
+[data-kg-hidden] { opacity: 0; pointer-events: none !important; }
 `;
