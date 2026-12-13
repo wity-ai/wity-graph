@@ -39,3 +39,17 @@ test('every look the CSS reads is a token of the vocabulary', () => {
     const used = new Set([...GRAPH_CSS.matchAll(/var\(--kg-([a-z-]+)/g)].map((m) => m[1]));
     assert.deepEqual([...used].sort(), Object.keys(STYLE_VOCABULARY.tokens).sort());
 });
+
+test('a node of a type not registered is shaped as its kind: a run as an occurant, a card as a continuant', () => {
+    const graph = new GraphAbstract();
+    graph.addNode({ uid: 'r', type: 'rkf-run', label: 'Why?', data: { x: 0, y: 0, kind: 'occurant' } });
+    graph.addNode({ uid: 'c', type: 'rkf-env', label: 'A', data: { x: 400, y: 0, kind: 'continuant' } });
+    graph.addEdge({ uid: 'e', srcUid: 'r', targetUid: 'c', type: 'has-output' });
+    const ctx = graphContext(graph);
+    assert.deepEqual([ctx.box('r').w, ctx.box('r').h], [240, 136]);
+    assert.deepEqual([ctx.box('c').w, ctx.box('c').h], [240, 272]);
+    const { html } = drawGraph(graph);
+    assert.match(html, /data-port="r:out"[^>]*data-node-kind="occurant"[^>]*cy="59.84"/, 'its port where an occurant has it');
+    assert.match(html, /data-port="c:in"[^>]*cy="119.68"/, 'and a card where a continuant has it');
+    assert.match(html, /data-edge-type="has-output" d="M/);
+});

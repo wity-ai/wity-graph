@@ -19,7 +19,13 @@
  *   edges     (edge) => boolean — which links are drawn as lines (default: all but `contains`, which is nesting)
  *   pad       the margin round the drawn graph (default 24)
  */
-import { computeNodeLinkPath, getNodeTypeConfig, getPortDots } from '@wity/graph-headless';
+import { computeNodeLinkPath, getNodeTypeConfig, getPortDots, NODE_TYPES } from '@wity/graph-headless';
+
+/**
+ * How a node is laid out and where its links meet it: its type's, where its type is registered; else its kind's (a
+ * thoughtbook's card is a continuant, its run an occurant), else the default. One answer for size, ports and paths.
+ */
+const shapeType = (node) => (NODE_TYPES[node.type] || !NODE_TYPES[node.data?.kind] ? node.type : node.data.kind);
 
 export const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const escapeAttr = (s) => escapeHtml(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -32,7 +38,7 @@ export function ownPlace(node) {
     const d = node.data ?? {};
     const x = num(node.movedX ?? node.x ?? d.x), y = num(node.movedY ?? node.y ?? d.y);
     if (x === undefined || y === undefined) return null;
-    const { layout = {} } = getNodeTypeConfig(node.type) ?? {};
+    const { layout = {} } = getNodeTypeConfig(shapeType(node)) ?? {};
     return { x, y, w: num(node.w ?? d.w) ?? layout.width ?? 200, h: num(node.h ?? d.h) ?? layout.height ?? 80 };
 }
 
@@ -78,7 +84,7 @@ export function drawEdge(edge, ctx) {
     const s = ctx.box(edge.srcUid), t = ctx.box(edge.targetUid);
     if (!s || !t) return '';
     const src = ctx.graph.getNode(edge.srcUid), tgt = ctx.graph.getNode(edge.targetUid);
-    const d = computeNodeLinkPath({ type: src.type, ...s }, { type: tgt.type, ...t }, getNodeTypeConfig,
+    const d = computeNodeLinkPath({ type: shapeType(src), ...s }, { type: shapeType(tgt), ...t }, getNodeTypeConfig,
         edge.data?.srcPort ?? 'out', edge.data?.targetPort ?? 'in');
     return `<path class="kg-edge" data-edge-uid="${escapeAttr(edge.uid)}" data-edge-type="${escapeAttr(edge.type)}" d="${escapeAttr(d)}"/>`;
 }
@@ -87,7 +93,7 @@ export function drawEdge(edge, ctx) {
 export function portsOf(node, ctx) {
     const b = ctx.box(node.uid);
     if (!b) return [];
-    return getPortDots({ ...node, ...b }, getNodeTypeConfig).filter((p) => Number.isFinite(p.x)).map((p) => {
+    return getPortDots({ ...node, ...b, type: shapeType(node) }, getNodeTypeConfig).filter((p) => Number.isFinite(p.x)).map((p) => {
         const key = `${node.uid}:${p.portId}`;
         return [key, `<circle class="kg-port" data-port="${escapeAttr(key)}" data-node-uid="${escapeAttr(node.uid)}"`
             + ` data-node-type="${escapeAttr(node.type)}"${kindAttr(node)}${roleAttr(node)} data-side="${p.side}" cx="${p.x}" cy="${p.y}" r="7"/>`];
