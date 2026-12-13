@@ -100,7 +100,7 @@ export const GRAPH_CSS = `
 .kg-edge { fill: none; stroke: var(--kg-edge-color, #94a3b8); stroke-width: var(--kg-edge-width, 1.5px); }
 .kg-node-body { box-sizing: border-box; width: 100%; height: 100%; background: var(--kg-node-fill, #fff);
   border: 1px solid var(--kg-node-border, #e2e8f0); border-radius: var(--kg-node-radius, 8px); overflow: hidden; }
-.kg-node[aria-selected="true"] .kg-node-body { box-shadow: inset 0 0 0 2px var(--kg-selected, #f97316); }
+.kg-node[aria-selected="true"] > .kg-node-body:has(> .kg-label) { box-shadow: inset 0 0 0 2px var(--kg-selected, #f97316); }
 .kg-port { fill: var(--kg-port-color, #f97316); }
 .kg-label { padding: 8px 10px; }
 `;
