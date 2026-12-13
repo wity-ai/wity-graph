@@ -1,6 +1,6 @@
 {
   "name": "@wity-ai/graph-markup",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A knowledge graph drawn — pure: a <wity-knowledge> graph in, markup out; no DOM, no framework. Kinds give drawers for their node types; the look is the graph style vocabulary's CSS variables.",
   "type": "module",
   "main": "./src/index.js",

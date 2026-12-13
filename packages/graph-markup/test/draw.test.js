@@ -11,6 +11,7 @@ const g = () => {
     graph.addNode({ uid: 'b', type: 'continuant', label: 'B', data: { x: 200, y: 0, w: 100, h: 50 } });
     graph.addNode({ uid: 'p', type: 'para', label: 'inside' });
     graph.addEdge({ uid: 'e', srcUid: 'a', targetUid: 'b', type: 'rkf:supports' });
+    graph.addEdge({ uid: 'f', srcUid: 'b', targetUid: 'a', type: 'derives-from', data: { role: 'composition:image' } });
     graph.addEdge({ uid: 'c', srcUid: 'a', targetUid: 'p', type: 'contains', data: { rel: 'blocks', index: 0 } });
     return graph;
 };
@@ -21,8 +22,9 @@ test('places nodes, draws links between placed ends, escapes, skips nesting', ()
     assert.match(html, /data-node-uid="a"[^>]*data-node-kind="continuant"[^>]*data-node-role="evidence"/);
     assert.match(html, /class="kg-port"[^>]*data-node-uid="a"[^>]*data-node-kind="continuant" data-node-role="evidence"/);
     assert.match(html, /A &lt;b&gt;/);
-    assert.equal((html.match(/class="kg-edge"/g) || []).length, 1);
+    assert.equal((html.match(/class="kg-edge"/g) || []).length, 2);
     assert.match(html, /data-edge-type="rkf:supports" d="M/);
+    assert.match(html, /data-edge-type="derives-from" data-edge-role="composition:image" d="M/);
     assert.doesNotMatch(html, /data-node-uid="p"/); // not placed: drawn only inside its container
 });
 

@@ -29,5 +29,8 @@ export const STYLE_VOCABULARY = Object.freeze({
         edge: Object.freeze({ attr: 'data-edge-type', pattern: /^[a-z][a-z0-9:-]*$/, any: true,
             tokens: Object.freeze(['edge-color', 'edge-width']) }),
         role: Object.freeze({ attr: 'data-node-role', pattern: /^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?$/, any: true }),
+        // what a link is for, beside what relation it is (a composition's link to its thought: composition:image)
+        'edge-role': Object.freeze({ attr: 'data-edge-role', pattern: /^[a-z][a-z0-9-]*(:[a-z][a-z0-9-]*)?$/, any: true,
+            tokens: Object.freeze(['edge-color', 'edge-width']) }),
     }),
 });

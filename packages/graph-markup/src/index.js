@@ -67,7 +67,8 @@ export function graphContext(graph, { drawers = {}, place = ownPlace } = {}) {
 }
 
 /** What a node means in its domain — its role (a card's: claim, hypothesis …), where its graph says. */
-const roleAttr = (node) => (node.data?.role ? ` data-node-role="${escapeAttr(node.data.role)}"` : '');
+/** What a node or link is for, beside its type (a card's role; a composition's link): data-<node|edge>-role. */
+const roleAttr = (item, of = 'node') => (item.data?.role ? ` data-${of}-role="${escapeAttr(item.data.role)}"` : '');
 /** What a node is in Basic Formal Ontology, where its graph says (continuant: it persists; occurant: it happens). */
 const KINDS = new Set(['continuant', 'occurant']);
 const kindAttr = (node) => (KINDS.has(node.data?.kind) ? ` data-node-kind="${node.data.kind}"` : '');
@@ -86,7 +87,7 @@ export function drawEdge(edge, ctx) {
     const src = ctx.graph.getNode(edge.srcUid), tgt = ctx.graph.getNode(edge.targetUid);
     const d = computeNodeLinkPath({ type: shapeType(src), ...s }, { type: shapeType(tgt), ...t }, getNodeTypeConfig,
         edge.data?.srcPort ?? 'out', edge.data?.targetPort ?? 'in');
-    return `<path class="kg-edge" data-edge-uid="${escapeAttr(edge.uid)}" data-edge-type="${escapeAttr(edge.type)}" d="${escapeAttr(d)}"/>`;
+    return `<path class="kg-edge" data-edge-uid="${escapeAttr(edge.uid)}" data-edge-type="${escapeAttr(edge.type)}"${roleAttr(edge, 'edge')} d="${escapeAttr(d)}"/>`;
 }
 
 /** A node's link points, each [key, markup] — the key (`uid:port`) names it, so a mounted graph patches them one by one. */
