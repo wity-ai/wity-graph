@@ -19,6 +19,7 @@
  *   edges     (edge) => boolean — which links are drawn as lines (default: all but `contains`, which is nesting)
  *   pad       the margin round the drawn graph (default 24)
  */
+import { STYLE_VOCABULARY } from './style-vocabulary.js';
 import { computeNodeLinkPath, getNodeTypeConfig, getPortDots, NODE_TYPES } from '@wity/graph-headless';
 
 /**
@@ -121,18 +122,21 @@ export function drawGraph(graph, { edges = (e) => e.type !== NESTING, pad = 24, 
     return { width, height, html };
 }
 
+// a token as the stylesheet reads it: its variable, falling back to its initial — one source for both (the vocabulary)
+const v = (name) => `var(--kg-${name}, ${STYLE_VOCABULARY.tokens[name].initial})`;
+
 /** The drawing's own rules: every look a variable of the graph vocabulary, so a board style sets it. */
 export const GRAPH_CSS = `
-.kg-graph { background: var(--kg-paper, transparent); font-family: var(--kg-font, inherit); color: var(--kg-ink, inherit); overflow: visible; }
-.kg-edge { fill: none; stroke: var(--kg-edge-color, #94a3b8); stroke-width: var(--kg-edge-width, 1.5px); }
-.kg-node-body { box-sizing: border-box; width: 100%; height: 100%; background: var(--kg-node-fill, #fff);
-  border: 1px solid var(--kg-node-border, #e2e8f0); border-radius: var(--kg-node-radius, 8px); overflow: hidden; }
-.kg-node[aria-selected="true"] > .kg-node-body:has(> .kg-label) { box-shadow: inset 0 0 0 2px var(--kg-selected, #f97316); }
-.kg-port { fill: var(--kg-port-color, #6b7280); r: var(--kg-port-radius, 7px); stroke: var(--kg-paper, #fff); stroke-width: 1.5; opacity: .35;
+.kg-graph { background: ${v('paper')}; font-family: ${v('font')}; color: ${v('ink')}; overflow: visible; }
+.kg-edge { fill: none; stroke: ${v('edge-color')}; stroke-width: ${v('edge-width')}; }
+.kg-node-body { box-sizing: border-box; width: 100%; height: 100%; background: ${v('node-fill')};
+  border: 1px solid ${v('node-border')}; border-radius: ${v('node-radius')}; overflow: hidden; }
+.kg-node[aria-selected="true"] > .kg-node-body:has(> .kg-label) { box-shadow: inset 0 0 0 2px ${v('selected')}; }
+.kg-port { fill: ${v('port-color')}; r: ${v('port-radius')}; stroke: ${v('port-ring')}; stroke-width: 1.5; opacity: .35;
   transition: opacity 120ms ease; pointer-events: none; }
 .kg-port[data-hot] { opacity: 1; }
 .kg-port[data-side="output"] { pointer-events: auto; cursor: crosshair; }
-.kg-link-draft { fill: none; stroke: var(--kg-link-draft, #6366f1); stroke-width: 1.5px; stroke-dasharray: 6 4; pointer-events: none; }
+.kg-link-draft { fill: none; stroke: ${v('link-draft')}; stroke-width: 1.5px; stroke-dasharray: 6 4; pointer-events: none; }
 .kg-label { padding: 8px 10px; }
 .kg-node, .kg-edge { transition: opacity 260ms ease; }
 [data-kg-hidden] { opacity: 0; pointer-events: none !important; }
