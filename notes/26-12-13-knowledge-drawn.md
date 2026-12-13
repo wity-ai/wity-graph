@@ -147,3 +147,28 @@ still break this, and go as the kinds move onto graph-markup:
 - ideation-ui 0.2.0 `./draw`: `thoughtMapDrawers(view)` for `rkf-env` (cardAsThought) and `rkf-run`, plus the map's own media/composition/choices/action/placeholder; `thoughtMapPlace`; CSS keyed on kind; roles are style rules, the old look-variants are presets (default, darkYellow, white); port colour = graph.port-color per role.
 - Verified in headless Chrome from records: three looks, roles, run statuses, select/tools, edit, hover ports, link, move; no errors.
 - Next (second half): the thought-map controller on mountGraph with today's public method names (addOrUpdateNodeVectors → document updates, select, panToVector, setZoom, playGraph via graph-player, fitToContent …), streaming (thoughts → thoughtMapDocument client-side), panels as plain DOM, then wity-app visual-ideation-page / thought player switch, verified against live.
+
+### Step 3, second half — design decided (2026-12-13)
+
+Found on live boards: most thoughts and runs have no saved position (a 161-thought board: none). Done: ideation-ui
+`thoughtMapLayout(graph, viewBox)` — where put, else graph-headless's horizontal tree (the map's own layout); ideation
+0.5.2 — tags by name, a run's prompt its intent first, its cause its first input. Drawn in Chrome from the real board:
+265 nodes, 264 links, no errors.
+
+What the switch still needs, found by reading the old component (index.js, graph-renderer, nodes/*, managers):
+
+- The document must carry what the map shows: a card's `createdAt` (replay order; rkf-core: optional, kept only when
+  set — dataOf stores own keys, so stored boards are unchanged); thought→thought links (a thought's cause a thought,
+  or graphProps.links) as `derives-from` (a core relation); no origin shift — positions stay in the board's own frame,
+  or a drag would write positions in another frame.
+- Per-thought looks (styleProps: background, headerBg, color, fontSize) become style rules targeting a card
+  (`{ kind: 'card', id }`, as thoughtbooks do) — the thought-map vocabulary gains a card target.
+- One graph drawn: the document's section graph ∪ view-only nodes and links (compositions from morph steps —
+  `derives-from` their thought; clarification choices; the blank-canvas demo), as GraphAbstract nodes/edges.
+- Model: the pages' IdeationGraph is the one source: it gives `document()` (thoughtMapDocument of its vectors — keeps
+  objectOfAction, targets) and composition nodes; its graph-ready `#toNodeVectors` and the thought player's own copy of
+  it go. The controller takes `show({ document, nodes, edges })`; `addOrUpdateNodeVectors` / `removeNodeVectors…`
+  go — the pages change the model and show it again (new thought, delete, timeout, demo).
+- Replay: @wity/graph-player over the graph + view.hide/show (the old GraphPlayerManager is a DOM-only copy of it).
+- Kept as they are: the panels (Muffin components — chrome of the Muffin element, no ontology in them), the element
+  `<knowledge-graph-v2>` and the page-facing names for pan/zoom/select/status/edges/layers/replay.
