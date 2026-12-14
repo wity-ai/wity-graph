@@ -220,3 +220,19 @@ Left: after the deploys and migrate:thought-looks — the ideator's StyleProp wr
 vectorspace field, and ideation's `styleProps` mapping removed (old records kept until checked). A thoughtbook's
 presets are still rkf-theme's code: they become data with rkf-ui (order step 3), where rkf-theme's vocabulary moves to
 rkf-ui and rkf-theme goes.
+
+### rkf-ui, part A — a thoughtbook's look as data; rkf-theme retired (2026-12-14)
+
+As the thought map's: `@wity-ai/rkf-ui` 0.1.0 (wity-rkf) holds what of a thoughtbook may be styled — rkf's vocabulary
+with workbook-ui's, decisions-ui's and system-ui's included, each token the default look always set carrying it as its
+`initial` (31; sizes have none, they follow data-rk-scale), on a data-only entry — `thoughtbookCss({ style, bases },
+{ scope })` (unstyled + warnings on a base not at hand, never undrawn) and the content stylesheet. The looks are data:
+`default` and `technical` are the styles service's (seeds/thoughtbook-presets.json; proven to compile to exactly the code
+presets' tokens and rules), seeded when missing, authored there. authoring 0.86 takes the presets from its host
+(`{ style, presets }`, boardDomain too); the ideator tells them (boardStyle answers them; a presets request for a new
+board). wity-app, the viewer, wity-mcp and every widget moved; rkf-theme removed from wity-rkf and the registry,
+1.0.0 deprecated. Commits: rkf-ui 33b701c, authoring v0.86.0/v0.86.1, styles 73b4b96, ideator f358aaa, wity-app 38f30fd,
+viewer 1052e70, wity-rkf 5602b01.
+
+Next, part B: the drawers — a card and its blocks drawn by rkf-ui; the viewer draws with it alone, wity-app's editor
+adds editing on top; the two rkf-styles.css merged into rkf-ui's.
