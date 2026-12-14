@@ -253,8 +253,8 @@ dropped it), and a broken diagram no longer leaving mermaid's error graphic at t
 
 The stylesheets: what both drew alike moved to content.css (a row's equal columns, a formula's and a diagram's
 display, a diagram's error, an image's frame). What stays in each rkf-styles.css is the surface's own: the editor's
-framed, clickable math and diagram boxes and its controls; the reader's quiet spacing; canvases, embeds' chrome, TOC. One difference kept, not decided here: the editor
-stretches an image to the card's width, the reader shows it at its own size up to the width.
+framed, clickable math and diagram boxes and its controls; the reader's quiet spacing; canvases, embeds' chrome, TOC. A picture's width, once the editor's (stretched) and
+the reader's (its own size), is now a look's: the image-width token (rkf-ui 0.4.0), unset its own size.
 Still alike in both and the next to move: the machine view (.rk-machine, ports, outs) and the link card — with the
 machine view itself into rkf-ui, then the system-ui wrappers, then chainofthought-viewers.
 
@@ -278,3 +278,9 @@ width, region name). What is left in each surface is its own: the editor's tools
 transport, scenarios, metrics and signal strip.
 One difference kept, not decided here: live values while a behaviour runs — the reader draws them above a node with a
 ring and badge when a watched signal nears a threshold; the editor a plain chip under it.
+
+### A picture's width is a look's (2026-12-14)
+
+image-width (a length, or auto) in the thoughtbook vocabulary, drawn by content.css, never past its card; set for a
+board or by a rule (card, role, section), kept in the style record, never the document. Both surfaces' own rules are
+gone. Taken by the styles service (checks it) and vritti-ideator (style.read lists it, style.* sets it).
