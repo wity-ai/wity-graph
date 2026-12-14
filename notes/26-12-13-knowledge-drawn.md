@@ -257,3 +257,24 @@ framed, clickable math and diagram boxes and its controls; the reader's quiet sp
 stretches an image to the card's width, the reader shows it at its own size up to the width.
 Still alike in both and the next to move: the machine view (.rk-machine, ports, outs) and the link card — with the
 machine view itself into rkf-ui, then the system-ui wrappers, then chainofthought-viewers.
+
+### rkf-ui 0.3 — a machine and a link drawn once (2026-12-14)
+
+The machine view is rkf-ui's `./machine` (MachineView: patched in place, a held control never rebuilt; a nested machine
+given to the surface, so the editor's sub-machine keeps its own header and editing); the viewer only subscribes to its
+player. What a link goes to is `./links` (describeLink, linkTargets — moved from the editor's link-targets.js; the
+viewer named links its own way before), the hover card `./link-card` (LinkCard: placement and closing; each surface
+gives its actions — the reader Open, the editor Open, Edit, Remove). Their rules are content.css's. rkf-ui 0.3.1 takes
+any system-ui 0.x from 0.27; authoring any rkf-ui 0.x from 0.2.
+
+### Step 4 — one map painter (2026-12-14)
+
+system-ui 0.28's ScenePainter draws a RenderScene keeping one element per part (by uid), the look as attributes and
+colour variables, and stable part classes (se-node-shape, se-node-label, se-block-*, se-annotation--*, se-edge--dashed,
+se-region-poly, se-region-label). The editor's system-renderer draws through it (its own painter, ~430 lines, gone) and
+keeps only its states (selection, analysis, drag, hover) as classes over the parts; paintScene is a one-shot use of it,
+so the viewer and an aspect's tab are unchanged. The editor now shows a map as a reader sees it (label sizes, line
+width, region name). What is left in each surface is its own: the editor's tools and inspectors, the reader's
+transport, scenarios, metrics and signal strip.
+One difference kept, not decided here: live values while a behaviour runs — the reader draws them above a node with a
+ring and badge when a watched signal nears a threshold; the editor a plain chip under it.
