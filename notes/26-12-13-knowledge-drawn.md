@@ -284,3 +284,11 @@ ring and badge when a watched signal nears a threshold; the editor a plain chip 
 image-width (a length, or auto) in the thoughtbook vocabulary, drawn by content.css, never past its card; set for a
 board or by a rule (card, role, section), kept in the style record, never the document. Both surfaces' own rules are
 gone. Taken by the styles service (checks it) and vritti-ideator (style.read lists it, style.* sets it).
+
+### Step 5 — chainofthought-viewers (2026-12-14)
+
+github wity-ai/chainofthought-viewers (local hais-widgets/chainofthought-viewers): apps/notebook-viewer and
+apps/thought-player, both histories kept, each its own install, build and deploy from its folder; shared/ holds what
+both used alike (lucide-icon, render-at-route, notification-dialog, the deploy script) as @shared/…; npm run dev|deploy
+<app> from the root. Each keeps its own connection (the viewer signs in a reader). The old repositories carry MOVED.md;
+their folders are in _archived/. Thin: drawing is the packages'; each app loads, signs in and lays out.
