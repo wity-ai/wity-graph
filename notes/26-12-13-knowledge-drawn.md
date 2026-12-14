@@ -236,3 +236,24 @@ viewer 1052e70, wity-rkf 5602b01.
 
 Next, part B: the drawers — a card and its blocks drawn by rkf-ui; the viewer draws with it alone, wity-app's editor
 adds editing on top; the two rkf-styles.css merged into rkf-ui's.
+
+### rkf-ui, part B — a card's blocks drawn once (2026-12-14)
+
+`@wity-ai/rkf-ui/blocks` (0.2.0) draws every kind of block as each surface shows it — text, image, math, diagram,
+row (layout and roles, read as rkf-core reads a row). Embeds and machines are live views whose drawing differs by
+surface: the host gives them (drawEmbed, drawMachine), and may fill a row's cells itself (drawCell — the editor's
+nested editors). The viewer's read-only-card draws with it alone; wity-app's content-card draws with it and adds
+editing on top (contentEditable and placeholders, image change/drop, math and diagram source, row controls), so the
+author edits the elements the reader sees. One of each, also in rkf-ui: sanitize, mermaid loading (host's loader, else
+CDN), the machine's plot (./plot — moved from rkf-core, whose copy is deprecated and goes at its next major).
+
+Proven: the editor's golden markup (11 scenarios, 70 steps) the same but for attribute order; the viewer drawn before
+and after side by side the same, but for two gains — a paragraph's own line height shown to readers (the viewer had
+dropped it), and a broken diagram no longer leaving mermaid's error graphic at the foot of the page.
+
+The stylesheets: what both drew alike moved to content.css (a row's equal columns, a formula's and a diagram's
+display, a diagram's error, an image's frame). What stays in each rkf-styles.css is the surface's own: the editor's
+framed, clickable math and diagram boxes and its controls; the reader's quiet spacing; canvases, embeds' chrome, TOC. One difference kept, not decided here: the editor
+stretches an image to the card's width, the reader shows it at its own size up to the width.
+Still alike in both and the next to move: the machine view (.rk-machine, ports, outs) and the link card — with the
+machine view itself into rkf-ui, then the system-ui wrappers, then chainofthought-viewers.
