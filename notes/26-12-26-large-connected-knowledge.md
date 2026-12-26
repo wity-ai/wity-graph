@@ -58,7 +58,7 @@ every card. So size is bounded by the board, not by what is touched or seen — 
   section. This is an authoring change (a board opened partially), released before the storage moves.
 - *Read by part.* A section, a page, a neighbourhood — the answer a reader asks for, never more; the viewer and editor
   open the part in view.
-- *Measure again* at each release with this benchmark; target: an edit's cost independent of board size.
+- *Measure again* at each release with wity-authoring's bench/board-size.mjs; target: an edit's cost independent of board size.
 
 **Added here:** read and write by part, not whole — a section, a neighbourhood, a page — so size is bounded by what is
 read, not what is kept. Measure first: a generated board of 1k / 10k units through today's path (where it breaks), then
