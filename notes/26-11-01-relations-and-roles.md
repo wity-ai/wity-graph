@@ -3,13 +3,15 @@
 2026-11-01. A design, not yet built. One consolidated design across the layers; each package documents its own part
 in its own docs when it is built. Read before changing links, connectors, card metadata or the video studio's Script tab.
 
-Layers (as named everywhere): L1 wity-graph · L2 wity-system, wity-workbook, … · L2.5 wity-rkf (an L2 that embeds the
-others) · L3 wity-authoring / wity-scene-authoring · L4 apps, MCP, CLI. Every L2 composes over wity-graph's primitives;
-a primitive any of them needs belongs in wity-graph, and each L2 extends it for its domain.
+Layers, numbered as wity.ai/platform numbers them (renumbered 2026-12-26 — this note first numbered wity-graph L1,
+the models over it L2, rkf L2.5, authoring L3 and the affordances L4): L0 wity-graph · L1 wity-system, wity-workbook, …
+· L2 wity-rkf (over the L1 models, embedding them) · authoring (wity-authoring / wity-scene-authoring — the one writer) ·
+affordances (apps, MCP, CLI). Every L1 composes over wity-graph's primitives; a primitive any of them needs belongs in
+wity-graph, and each L1 extends it for its domain.
 
 ## 1. What is there (verified in code, 2026-11-01)
 
-**L1 wity-graph (graph-headless)**
+**L0 wity-graph (graph-headless)**
 - `GraphAbstract` (core/graph-abstract.js) — the data model: an edge is `{ uid, srcUid, targetUid, type, data }`; its
   uid is `${type}:${src}→${target}`, so several relations between the same two nodes are already supported. `type` is
   a free string: **the relation axis exists here, untyped by vocabulary.**
@@ -23,14 +25,14 @@ a primitive any of them needs belongs in wity-graph, and each L2 extends it for 
 - `ontology/node-types.js` — node types grounded in BFO: `continuant` (persists), `occurant` (unfolds in time),
   `placeholder` (same mix: an edit state among kinds).
 
-**L2 users of edge types** (all un-namespaced strings today)
+**L1 users of edge types** (all un-namespaced strings today)
 - rkf-core: `contains` (doc-graph.js — structure, with `{ rel, index }`), `depends-on`, `reads`, `writes`
   (dep-graph.js — derived, recomputed, never stored).
 - wity-system: connection *types* are user-defined per map (system-core type-registry.js, `registerConnectionType`) —
   the vocabulary of the modelled system (a road, a pipe), data of that map, not ontology. Kept as it is (§4).
 - wity-workbook: cells as typed nodes (notes/26-08-27-workbook-on-graph.md) — its edge types to be listed in step 1.
 
-**L2.5 rkf-core — card links**
+**L2 rkf-core — card links**
 - Card links are **connectors**: `section.connectors[]` of `{ tag:'rkf-connector', _uid, from, fromPort, to, toPort,
   color, width, data }` (edit/edit.js `addConnector`). Meaning, when any, is `data.relationship` — "free-form; nothing
   branches on a fixed type". wity-mcp's `link_add` says the same (`data`, e.g. `{relationship:"causes"}`).
@@ -41,7 +43,7 @@ a primitive any of them needs belongs in wity-graph, and each L2 extends it for 
 - Cell roles (notes in wity-rkf: 26-10-31-roles-and-themes.md): what a group inside a card means — `ROLES`, core +
   `<ns>:<name>` extensions, unknown never deleted on load, drawn by the theme. The pattern this design follows.
 
-**L3 wity-scene-authoring + the video studio — two places a script lives**
+**Authoring wity-scene-authoring + the video studio — two places a script lives**
 - In the scene: a layer of role `script` holding `ws-note`s (dialogue, description, caption). The studio's Script tab
   (`ScriptTab`, `JityScriptEditor`) reads and writes them and seeds them from segments. Speech generation depends on
   them: `settings.speech[].says.line` is a dialogue note's id — its speaker must match the cast member, its word count
@@ -53,7 +55,7 @@ a primitive any of them needs belongs in wity-graph, and each L2 extends it for 
   Scene / Script / Storyboard tabs. It requires the composition's `cotRef` ("How this was made cannot be shown"
   without one) — a separate link from the `script` guidance.
 
-## 2. L1 wity-graph — relations, a declared vocabulary (built: graph-headless `ontology/relations.js`)
+## 2. L0 wity-graph — relations, a declared vocabulary (built: graph-headless `ontology/relations.js`)
 
 **Inventory (step 1, 2026-11-01)** — every edge type in use, and who uses the link-type API:
 - Edge types are domain names, not relations, and many are user data: wity-system stores each **user-defined
@@ -83,7 +85,7 @@ mutates a shared object. Its users are the four interactive canvases above, none
 twice-defined composition link types made one) changes those canvases and is done as its own step, each canvas
 checked in a browser — never folded into the relations work.
 
-## 3. L2.5 rkf — link roles and card roles (built: rkf-core 3.0.0, edit/link-roles.js, edit/card-roles.js)
+## 3. L2 rkf — link roles and card roles (built: rkf-core 3.0.0, edit/link-roles.js, edit/card-roles.js)
 
 **A link's role** — what a connector means: `connector.role`.
 - The vocabulary is wity-graph's: `LINK_ROLES` = its core relations plus `RKF_RELATIONS` — `rkf:supports` /
@@ -122,7 +124,7 @@ before these are updated with it — otherwise a relationship read as a role wou
   `causes`), so analyses can read a map's meaning — decided when wity-system needs it, not now.
 - Cell roles, themes, text styles — unchanged.
 
-## 5. The script on these primitives (L2.5 vocabulary, L3 flow)
+## 5. The script on these primitives (L2 vocabulary, Authoring flow)
 
 **The `script:` namespace** (rkf-core, an extension namespace; promoted to core only if needed beyond scripts):
 - card roles: `script:scene` (occurant; fields: `place`, `time` day/night/…, `setting` interior/exterior, `cast` — ids
@@ -140,7 +142,7 @@ labelled `series`, with key art for its scene (as a storyboard is one labelled `
 
 **Script → scene, one direction, linked back** (wity-scene-authoring):
 - A dialogue note gains `source: { board, card, block }` — the line of the script it says.
-- "Shots from a scene" (a command, L3): from a `script:scene` card, the notes for its lines (speakers from the cast,
+- "Shots from a scene" (a command, Authoring): from a `script:scene` card, the notes for its lines (speakers from the cast,
   cast from its characters) and, at the author's choice, media asked for each shot — a storyboard image, a draft
   clip or the final one. Each shot's media keeps the scene card it came from.
 - A note whose source line has changed since is **out of date**: shown so, updated on request. Notes keep their role
@@ -151,11 +153,11 @@ labelled `series`, with key art for its scene (as a storyboard is one labelled `
 
 ## 6. Order of work — each step green before the next, servers before apps
 
-1. **L1 (done):** the inventory (§2); `relations` in graph-headless — additive, no existing behaviour changed.
+1. **L0 (done):** the inventory (§2); `relations` in graph-headless — additive, no existing behaviour changed.
    1b (separate, later): GraphStore's link types (§2), each canvas checked in a browser.
-2. **L2.5 rkf-core (done, 3.0.0, not yet released):** link roles, card roles, the read of `data.relationship`;
+2. **L2 rkf-core (done, 3.0.0, not yet released):** link roles, card roles, the read of `data.relationship`;
    graph-headless 0.4.1 released (relations as its own entry). Released together with steps 3–4's consumers, never before.
-3. **L3 wity-authoring:** commands `link.role.set`, `card.role.set` (lists built from rkf-core), `card.read` /
+3. **Authoring wity-authoring:** commands `link.role.set`, `card.role.set` (lists built from rkf-core), `card.read` /
    `doc.outline` show roles; the guide. MCP and every assistant get them through authoring.
 4. **wity-app + viewer:** themes draw link and card roles; pickers.
 5. **Script:** the `script:` namespace and the dialogue-line decision; guidance `section`; note `source`;

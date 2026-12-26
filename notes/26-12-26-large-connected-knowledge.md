@@ -58,14 +58,15 @@ viewer's embed fix (reads the board answer as the page does) deployed.
 ## 3. Symbolic representation — cleanups, gaps, new abstractions
 
 **Cleanups (smells found)**
-- *Three numberings of the same layers.* relations-and-roles says L1 wity-graph … L4 apps; knowledge-drawn says L0
-  model; wity.ai/platform says L0 knowledge graph … L2 RKF. One numbering, the platform's, in every note and README.
+- *Three numberings of the same layers* — done 2026-12-26: relations-and-roles renumbered to the platform's (L0
+  wity-graph, L1 the models over it, L2 RKF; authoring and affordances named, not numbered); knowledge-drawn already
+  used it.
 - *Two shapes for one board.* vritti-ideator answers `getSnapshot` as `{ knowledgeGraph }`, `viewChainOfThoughtGraph`
-  as `{ chainOfThought: { knowledgeGraph } }`; each client unwraps its own. One reader, `boardOf()`, in the web package.
-- *Two style vocabularies on a map type.* Types accept `style: {shape, tint, route, dashed}` and the painter reads only
-  `meta`: one, or refuse the other.
-- *Occurrent ≠ agent.* rkf-core and the ideator have it right (a run, an act); the wity-websites mind-map demo data says
-  occurant = AI agent. Fix the data's comment and names.
+  as `{ chainOfThought: { knowledgeGraph } }`; each client unwraps its own. The notebook viewer reads it once, in its
+  service (2026-12-26, with the by-reference embed fixed). Remaining: wity-app's readers (to audit).
+- *Two style vocabularies on a map type* — done 2026-12-26: a type's fields are system-core 0.29's TYPE_FIELDS; authoring
+  0.103 refuses any other (a look given as `style`) instead of dropping it. Live in the ideator and wity-mcp.
+- *Occurrent ≠ agent* — done 2026-12-26: the website demo data's comments now say a run, performed by an agent.
 - *Links that mean and links that place.* `VectorProp` stores links with position (the board-model note's point).
 
 **Gaps in formal systems** — the aspects today: process, state machine, Petri net, behaviour tree, syntax tree; a
