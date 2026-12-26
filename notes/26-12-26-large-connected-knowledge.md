@@ -165,3 +165,13 @@ are rkf-ui's.
 7. Formal systems (§3), each a declaration, each after checking it is not already said.
 
 Each step is its own release and keeps every stored board opening as it does.
+
+## Progress — 2026-12-27
+
+Steps 1, 2, 3a done. Step 4 so far: a board's links drawn as one plane on every surface (rkf-core 4.10–4.14);
+other boards a board links to named and opened the same way in the viewer and the editor (rkf-ui 0.14 OtherBoards,
+boardRelations, nameRelations). Along the way, what the viewer and the editor each drew in their own code now comes
+from one package: the map of the world under a geographic system map (system-ui 0.29 ./basemap), an embed's frame and
+what it is about (rkf-ui 0.15 ./about), a system map's legend and what a run shows on it (system-ui 0.30 ./legend,
+./live, over system-ui-compute 0.25 liveReading). Left in step 4: relation records in vritti-ideator, a thought map
+embeddable in a thoughtbook (authoring EMBED_APPS has no ideation entry), reading along relations.
