@@ -54,6 +54,12 @@ authoring 0.104.0 parses a stored board once and compares graphs, keeping one re
 guarantees (a new test fails with the guard removed). Live in vritti-ideator and wity-mcp. 5,000 cards: an edit 3.5 s →
 1.2 s, open 2.1 s → 0.6 s, building 44 s → 14 s. Still linear in the board: the parts below are what makes it not.
 
+**Step 3b — the gate, passed 2026-12-26.** vritti-ideator `storage/board-records.js`: a board's graph as node and
+edge records (each with its place in the document) and back, generic over `<wity-knowledge>`. `migrate:board-records-check`
+(reads only) on production: all 93 stored boards with a document give back their stored bytes exactly through records
+and BSON; none unreadable, none with a key BSON would change. Today's data: the largest document 0.27 MB; 1,808 nodes and
+1,130 edges in all — no board near the limits, so what follows is for the boards to come, and nothing waits on it.
+
 **Design, from these numbers (step 3, next):**
 - *Records behind the service, the document unchanged outside it.* Every reader outside vritti-ideator (wity-app, the
   viewer, wity-mcp, vritti-knowledge) receives `knowledgeGraph` in the service's answers; only one-off migration
