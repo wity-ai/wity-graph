@@ -1,0 +1,124 @@
+# Large and connected chains of thought, formal systems, and how they look (2026-12-26)
+
+A plan across the knowledge stack, from an audit of the code on this machine. It joins three notes that already hold
+most of it, and says what is new. Read with: `26-11-01-relations-and-roles.md`, `26-12-13-knowledge-drawn.md` (here),
+and `vritti-ideator/docs/board-model-2026-11-12.md`.
+
+## Why
+
+A board sent to scientists and industry today (the welcome email's "Can clearing old cells slow ageing?") is 15 text
+cards and 13 typed links on one canvas: a sound argument map, but none of what the platform says it does —
+no model, no behaviour, no decision, no shared sources. What stops a serious one is not features; it is that a chain of
+thought cannot be very large, cannot connect to another, and cannot be drawn the way we draw our own home pages.
+
+## Two axes, kept apart
+
+- **What knowledge is** — the abstractions: L0 the knowledge graph (graph-headless: nodes, typed relations, predicates,
+  views), typed views over it (system, workbook, decisions, thought map, RBS), RKF the thoughtbook over them, authoring
+  the one writer. Each knows nothing of where it is kept.
+- **Where it is kept** — vritti-ideator: `ChainOfThought` (a board), `Thought` (a unit), `CognitiveOccurant` (an act
+  on the board: its cause a thought, its targets cards), `VectorProp` (place, and today links), `StyleProp`.
+
+The abstractions stay storage-agnostic. Everything below either changes how a board is kept (behind one reader) or adds
+to the abstractions — never both in one step.
+
+## 1. Very large chains of thought
+
+**Today.** A thoughtbook is one `<wity-knowledge>` XML document on its board (`ChainOfThought.knowledgeGraph`), read and
+written whole, compare-and-set on its rev. A thought map is Thoughts with links and position together in `VectorProp`.
+The service takes at most 200 commands per call. No board of thousands of units has been measured.
+
+**Plan — the board-model note, as written:** one graph per board, decomposed into records the engine sees (a Thought
+per semantic unit, a card or a map node; an embed one record holding its own document), relations as records
+(`from, to, role, data`, out of `VectorProp`), presentation over the graph (canvas, pages, themes). Musts kept: an
+exact round trip to today's document, edits whole or not at all, large boards measured before switching.
+
+**Added here:** read and write by part, not whole — a section, a neighbourhood, a page — so size is bounded by what is
+read, not what is kept. Measure first: a generated board of 1k / 10k units through today's path (where it breaks), then
+the same through records.
+
+## 2. Interconnected chains of thought
+
+**Today.** `link.add` refuses cards on different sections; across sections and boards there is only a `#card:` link in
+a sentence. A thoughtbook can embed another by reference (read-only preview), not a thought map. The same paper cited
+on two boards is two texts.
+
+**Plan.** Relation records (from §1) whose ends may be a thought on another chain of thought: one store of thoughts and
+relations, many boards reading it. A board shows another's thought by reference, never by copy. Relations keep the
+vocabulary already built (graph-headless `relations.js`, rkf roles: supports, contradicts, answers, refines,
+derives-from …). Reading follows relations across boards (what supports this claim, everywhere I may see). Access is
+each board's own: a relation to a thought one may not read shows that something is there, not what.
+
+**Not** a new home for knowledge: claims and sources are thoughts in vritti-ideator, not entities in the entity
+lifecycle manager (kept things — characters, voices, worlds — stay there). Withdrawn 2026-12-26.
+
+Also: a thought map embeddable in a thoughtbook by reference (authoring `EMBED_APPS` has no ideation); the notebook
+viewer's embed fix (reads the board answer as the page does) deployed.
+
+## 3. Symbolic representation — cleanups, gaps, new abstractions
+
+**Cleanups (smells found)**
+- *Three numberings of the same layers.* relations-and-roles says L1 wity-graph … L4 apps; knowledge-drawn says L0
+  model; wity.ai/platform says L0 knowledge graph … L2 RKF. One numbering, the platform's, in every note and README.
+- *Two shapes for one board.* vritti-ideator answers `getSnapshot` as `{ knowledgeGraph }`, `viewChainOfThoughtGraph`
+  as `{ chainOfThought: { knowledgeGraph } }`; each client unwraps its own. One reader, `boardOf()`, in the web package.
+- *Two style vocabularies on a map type.* Types accept `style: {shape, tint, route, dashed}` and the painter reads only
+  `meta`: one, or refuse the other.
+- *Occurrent ≠ agent.* rkf-core and the ideator have it right (a run, an act); the wity-websites mind-map demo data says
+  occurant = AI agent. Fix the data's comment and names.
+- *Links that mean and links that place.* `VectorProp` stores links with position (the board-model note's point).
+
+**Gaps in formal systems** — the aspects today: process, state machine, Petri net, behaviour tree, syntax tree; a
+map's behaviour (generators, influence, events); machines (variables, expressions); simulations (cells, things). For a
+scientific reader, each checked against these first so nothing is defined twice:
+- *Stocks and flows* (system dynamics) — a behaviour's generators approximate it; a stock with in/out flows and its
+  equation is not said. Candidate: an aspect formalism `stock-flow`, whose run is the map's behaviour.
+- *Causal structure* — a causal loop (signed influences, loops found) and a causal DAG (interventions). `influence`
+  holds part of it. Candidate: an aspect `causal`, analysed (loops, paths, what an intervention reaches).
+- *Uncertainty* — claims carry no confidence; evidence no strength; a Bayesian network has no home. Candidate: a
+  relation's `data` (strength, confidence) read by an analysis, before any new formalism.
+- *Sources* — a source a reader can open and check (DOI, URL, quote, where in it): a thought kind with its fields,
+  cited by relation, shared across boards (§2).
+- *Units and quantities* — numbers without units outside workbooks' formats; machines' expressions unchecked for
+  dimension.
+- *Taxonomy* — is-a / part-of with what follows from them; relations exist, inference over them does not.
+
+Each new formalism enters as system-formalisms enters today (a declaration: members, lines, rules, analyses), so the
+editor, the reader, authoring and the guide take it without code of their own.
+
+## 4. How it looks — any modern drawing we want
+
+The target: what wity.ai's home (the mind map growing with agents and cursors, the water map with flowing dots and
+signals, the playable town), the systems page and nity.ai draw today with site code of their own, a board should draw
+from its look.
+
+**Built (knowledge-drawn steps 1–5):** graph-markup + mountGraph draw a knowledge graph; the thought map is on them;
+rkf-core `sectionGraph` gives a thoughtbook section as a graph (cards continuants, runs occurants); knowledge-style holds
+looks as data per drawing; system-ui's ScenePainter is the one map painter; card content and the machine and link card
+are rkf-ui's.
+
+**Open, in order**
+1. *A card's box* (padding, block gap, height from content) into rkf-ui; a surface's chrome takes no space. Found:
+   the editor and the viewer draw one board differently (notes overlap and clip in the editor).
+2. *The thoughtbook canvas on mountGraph* (sectionGraph → graph-markup), the editor's tools over it — read-only in the
+   viewer first, compared screen by screen; then the editor.
+3. *A map's look* — canvas (ground, grid), edge and label tokens; a map embed takes the board's look (Nity's dark,
+   gridded figures cannot be drawn today).
+4. *Time* — graph-player exists at L0 and the home page's mind map plays on it, but a board cannot: a board's own
+   timeline (things appearing, a run's status, actors' cursors) played by its reader. Motion on lines (flow dots at the
+   pace of what flows) in the map painter.
+5. *Small, found on the way* — a markdown table in a card renders as one paragraph; a map embed opens unframed with its
+   metrics open in the editor; diagram groups default to yellow; a map box under 32px is refused.
+
+## Order
+
+1. Cleanups that change no stored shape: one numbering; `boardOf()`; style/meta; the occurrent naming; the viewer fix
+   deployed.
+2. Measure large boards on today's path.
+3. The board model (§1) with relations as records — its exact round trip on every stored board first.
+4. Relations across boards (§2), a thought map embeddable, reading along relations.
+5. A card's box into rkf-ui; then the canvas on mountGraph (§4.1–4.2).
+6. Map looks and time (§4.3–4.4).
+7. Formal systems (§3), each a declaration, each after checking it is not already said.
+
+Each step is its own release and keeps every stored board opening as it does.
