@@ -47,7 +47,14 @@ Every call costs the whole board (≈0.7 ms a card), whatever it changes; buildi
 calls. A record holds at most 16 MB: one document stops near 19k cards. Readers also take the whole document and draw
 every card. So size is bounded by the board, not by what is touched or seen — the thing §1 must change.
 
-**Design, from these numbers (step 3):**
+**Step 3a — done 2026-12-26: parsed once.** A profile at 2,000 cards: 59% of a call was the save guards re-parsing
+XML (8 parses, 5 serializations a call), the commands themselves little. rkf-core 4.9.0 gives the document from its graph
+and its graph from a document (fromSnapshot / toSnapshot; parse and serialize are those plus the XML, byte for byte);
+authoring 0.104.0 parses a stored board once and compares graphs, keeping one read-back of what it writes — the same
+guarantees (a new test fails with the guard removed). Live in vritti-ideator and wity-mcp. 5,000 cards: an edit 3.5 s →
+1.2 s, open 2.1 s → 0.6 s, building 44 s → 14 s. Still linear in the board: the parts below are what makes it not.
+
+**Design, from these numbers (step 3, next):**
 - *Records behind the service, the document unchanged outside it.* Every reader outside vritti-ideator (wity-app, the
   viewer, wity-mcp, vritti-knowledge) receives `knowledgeGraph` in the service's answers; only one-off migration
   scripts read the stored field. So cards, links and sections become records inside the ideator, and its answers
