@@ -63,7 +63,9 @@ viewer's embed fix (reads the board answer as the page does) deployed.
   used it.
 - *Two shapes for one board.* vritti-ideator answers `getSnapshot` as `{ knowledgeGraph }`, `viewChainOfThoughtGraph`
   as `{ chainOfThought: { knowledgeGraph } }`; each client unwraps its own. The notebook viewer reads it once, in its
-  service (2026-12-26, with the by-reference embed fixed). Remaining: wity-app's readers (to audit).
+  service (2026-12-26, with the by-reference embed fixed). wity-app, audited: `getSnapshot` (the document and its
+  rev, to edit) and `viewChainOfThoughtGraph` (the board with its thoughts, to view) are two questions, each read in one
+  service — not a duplicate; no shared reader needed.
 - *Two style vocabularies on a map type* — done 2026-12-26: a type's fields are system-core 0.29's TYPE_FIELDS; authoring
   0.103 refuses any other (a look given as `style`) instead of dropping it. Live in the ideator and wity-mcp.
 - *Occurrent ≠ agent* — done 2026-12-26: the website demo data's comments now say a run, performed by an agent.
