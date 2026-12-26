@@ -33,6 +33,33 @@ per semantic unit, a card or a map node; an embed one record holding its own doc
 (`from, to, role, data`, out of `VectorProp`), presentation over the graph (canvas, pages, themes). Musts kept: an
 exact round trip to today's document, edits whole or not at all, large boards measured before switching.
 
+**Measured (2026-12-26, today's path in process — the stored document parsed, commands run, written; authoring 0.103;
+cards of one ordinary paragraph, a chain of links):**
+
+| cards | document | one small edit | open |
+|---|---|---|---|
+| 200 | 0.17 MB | 0.13 s | 0.07 s |
+| 1,000 | 0.83 MB | 0.68 s | 0.43 s |
+| 5,000 | 4.2 MB | 3.5 s | 2.1 s |
+| 10,000 | 8.4 MB | 7.1 s | 4.7 s |
+
+Every call costs the whole board (≈0.7 ms a card), whatever it changes; building 10k cards took 186 s in 200-command
+calls. A record holds at most 16 MB: one document stops near 19k cards. Readers also take the whole document and draw
+every card. So size is bounded by the board, not by what is touched or seen — the thing §1 must change.
+
+**Design, from these numbers (step 3):**
+- *Records behind the service, the document unchanged outside it.* Every reader outside vritti-ideator (wity-app, the
+  viewer, wity-mcp, vritti-knowledge) receives `knowledgeGraph` in the service's answers; only one-off migration
+  scripts read the stored field. So cards, links and sections become records inside the ideator, and its answers
+  rebuild the identical `<wity-knowledge>` — no client changes, the exact round trip checked on every stored board.
+- *A command runs on what it touches.* Authoring opens a part of a board — the cards and links a command names, their
+  section's frame — and returns what changed; the service writes only those records, compare-and-set on the board's
+  rev as now. Commands that need the whole (layout of a section, style rules, pages order) say so and open their
+  section. This is an authoring change (a board opened partially), released before the storage moves.
+- *Read by part.* A section, a page, a neighbourhood — the answer a reader asks for, never more; the viewer and editor
+  open the part in view.
+- *Measure again* at each release with this benchmark; target: an edit's cost independent of board size.
+
 **Added here:** read and write by part, not whole — a section, a neighbourhood, a page — so size is bounded by what is
 read, not what is kept. Measure first: a generated board of 1k / 10k units through today's path (where it breaks), then
 the same through records.
