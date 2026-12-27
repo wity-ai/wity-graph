@@ -180,5 +180,18 @@ thoughtbook, `ref`) names a board, and the board is drawn as its kind is. What k
 `boardKind` (a thought map when none was recorded), read by every surface. A thought map at rest, read-only: ideation-ui
 0.5 `drawThoughtMap` (on mountGraph, as its page draws it, without tools), in the viewer's card and the editor's
 preview; the editor's Open takes a thought map to its own page, never editing it in place as a document; the picker says
-each board's kind, and a blank one is made as a thoughtbook. Left in step 4: relation records in vritti-ideator,
-reading along relations.
+each board's kind, and a blank one is made as a thoughtbook.
+
+Relation records and reading along relations — done 2026-12-28. vritti-ideator keeps a board's relations as records
+(BoardRelations: every link its document holds, rkf-core 4.15 `RkfEdit.boardLinks`, at the document's revision), read
+from the document on every write of it — one place every write ends, `knowledgeGraphWritten` — and never over a later
+revision's; the document stays what a board is. A board of one model keeps that model's document and has none.
+`getArrivingRelations` answers what points at a board's cards from other boards: named only from a board the reader
+may find (listed: their own, shared, public — never one shared by its link), otherwise said to be there and no more;
+none from an archived board. `migrate:board-relations` kept all 97 stored boards' (431 relations, 3 to other boards).
+Read on every surface: rkf-ui 0.16–0.17 (`OtherBoards` arriving, `cardRelations`/`boardRelations` arriving,
+`showRelations`; `nameRelations` removed), the viewer and wity-app list them on each card after its own, wity-mcp
+`board_relations_arriving` gives them to assistants. Checked live with two boards made for it, then archived.
+
+Step 4 is done. Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
+partial reads and writes of a board (§1, step 3's design) wait for boards that need them.
