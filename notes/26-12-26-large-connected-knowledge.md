@@ -193,5 +193,16 @@ Read on every surface: rkf-ui 0.16–0.17 (`OtherBoards` arriving, `cardRelation
 `showRelations`; `nameRelations` removed), the viewer and wity-app list them on each card after its own, wity-mcp
 `board_relations_arriving` gives them to assistants. Checked live with two boards made for it, then archived.
 
-Step 4 is done. Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
+Step 4 is done.
+
+A card's box (§4.1) — done 2026-12-28. One board measured on both surfaces first: the editor put its drag handle in
+the card (20px above what it holds), padded 8px 12px against the viewer's 12px, drew a heading block taller than its
+text (min-height 1.5em); the viewer read the canvas at a page's sizes (its root marked a page); and a board's text was
+in each page's font (the look's font was inherit, and the stored Default preset said it again): Open Sans in the
+editor, Inter in the viewer — so one board's cards were of different heights on each. Now rkf-ui 0.18 owns the box
+(card-padding, a new look token, the least height, card-max-height) and the font (Inter, then the system's, unless a
+look says; the card sets it, so a font that inherits inherits the board's); the editor's handle is a tab above the
+card that takes no room; the viewer reads its canvas at the canvas's sizes and a card read as a page at a page's (as
+the editor); the Default preset no longer says inherit (vritti-ideator-styles migrate:preset-font). tests/card-box in
+wity-app and the viewer draw one board and assert the same box. Next: the canvas on mountGraph (§4.2). Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
 partial reads and writes of a board (§1, step 3's design) wait for boards that need them.
