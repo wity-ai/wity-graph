@@ -183,12 +183,12 @@ preview; the editor's Open takes a thought map to its own page, never editing it
 each board's kind, and a blank one is made as a thoughtbook.
 
 Relation records and reading along relations — done 2026-12-28. vritti-ideator keeps a board's relations as records
-(BoardRelations: every link its document holds, rkf-core 4.15 `RkfEdit.boardLinks`, at the document's revision), read
+(ChainOfThoughtRelations — a chain of thought is what the ideator stores, a board what surfaces call it: every link its document holds, rkf-core 4.15 `RkfEdit.boardLinks`, at the document's revision), read
 from the document on every write of it — one place every write ends, `knowledgeGraphWritten` — and never over a later
 revision's; the document stays what a board is. A board of one model keeps that model's document and has none.
 `getArrivingRelations` answers what points at a board's cards from other boards: named only from a board the reader
 may find (listed: their own, shared, public — never one shared by its link), otherwise said to be there and no more;
-none from an archived board. `migrate:board-relations` kept all 97 stored boards' (431 relations, 3 to other boards).
+none from an archived board. `migrate:chain-of-thought-relations` keeps every stored one's (99 at the rename, 432 relations).
 Read on every surface: rkf-ui 0.16–0.17 (`OtherBoards` arriving, `cardRelations`/`boardRelations` arriving,
 `showRelations`; `nameRelations` removed), the viewer and wity-app list them on each card after its own, wity-mcp
 `board_relations_arriving` gives them to assistants. Checked live with two boards made for it, then archived.
