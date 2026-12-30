@@ -342,3 +342,23 @@ appended where changes and saves are applied; declares as deltas; the history se
 honours it) → authoring's command to set who sees it → a thought map's acts read from its records → replay on both
 canvases (acts → graph events → graph-player) → scripted reveals (graph events authored in the document) → presence
 recorded with a session, where wanted.
+
+#### 6.2b progress (2026-12-30)
+
+Done and live:
+- graph-headless 0.4.8 (an event's time is `t`; `cause` names the act that made it) and 0.4.9 (snapshotDelta /
+  applySnapshotDelta / deltaUids / isEmptyDelta — exact, any graph's). dial-act 0.2 (acts are deeds; an act may carry
+  its id). rkf-core 4.17.1 changedElements (what an act changed, by the board's own element ids).
+- vritti-ideator: every write of a board's document is an act, kept where every write ends (knowledgeGraphWritten),
+  as a delta from the document it replaced (read in the same step); the revision before is always kept first (its act,
+  or the state found there), so replay starts from a kept state. Who sees it: sharingSettings.history (editors unset ·
+  readers · readers-unnamed), its owner's at any time; getHistory honours it. migrate:board-history-about corrected the
+  first hour's acts.
+- authoring 0.109.3: board.sharing.set history, board.history.read, HISTORY_SHOWN (the ideator's test guards the two
+  lists). wity-mcp on authoring's ideatorBoardStore (gained board_history_read, history, and remix, which it lacked).
+  Mati's list and wity-cli's domains on 0.109.3.
+
+Not yet: the hosts (chat, studios, sites) still run authoring 0.109.1 — their chats offer history once bumped, with the
+replay below. Next: a thought map's history from its records; replay on both canvases (folded acts → graph events →
+graph-player), with a timeline a reader plays; scripted reveals; presence recorded with a session. A look's changes
+are the styles service's and are not in a board's history yet.
