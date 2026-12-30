@@ -381,4 +381,6 @@ authored in the document; the viewer's card reveal moved onto graph-player), the
 - Surfaces: design + video studios and the wity-app board editor all on the one presence layer (the editor's own cursor wire removed).
 - The creator's switch is the presence layer's (sessions-presence 0.6 setRecording/canRecord): studios and editor alike. The editor notes presence:select { ids }.
 - Replay (done 2026-12-31): authoring 0.110 sessionTimeline — a recorded stretch played in its own time: the board folded to its start, its acts at their moments, presence folded into a graph-headless PresenceState (so the live cursor overlay draws it). The service says a recording's stretches (getRecording). wity-app's History view offers them beside the board's history (rkf-ui 0.23 historyBar clock).
-- Not yet: selections drawn in a replay (they are kept and folded, not drawn); the viewer offers no sessions (readers are not in them).
+- Selections drawn in a replay (rkf-ui 0.23.1 .rk-selected-by, the person's colour); a seek settles each person once (authoring 0.110.1).
+- History on every board page (done 2026-12-31): wity-app's shared page owns toggleHistory; one-model boards drawn by authoring 0.111 standaloneBoardDoc (moved from the viewer: one way everywhere).
+- Not yet: embedded map/workbook editors have no read-only mode, so History (and the read-only page) shows their tools — nothing there is saved; look changes are not in a board's history; the viewer offers no sessions (readers are not in them).
