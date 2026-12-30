@@ -245,3 +245,7 @@ the surface's own card, made once; what each removed — its own pan/zoom bindin
 (setScreenTransform), ResizeObservers, link ends and path scheduling — is now in one place. Live: a canvas board's
 cards in the node layer, every link meeting its card, no errors. Left, named: the thought map (ideation-ui) still draws
 its nodes as markup — kept, it holds no live content; moving it onto the node layer is a choice for when it does.
+Then, the last copies the two surfaces kept of the same thing, each now defined once: where a node sits on the plane
+(rkf-core 4.17.0 boardPlace), the plane's dot grid and arrowhead and each drawing as SVG (rkf-ui 0.20.0 drawings:
+CANVAS_BACKDROP, markShape / drawMark); the editor keeps only its page grid. Viewer redeployed (29/29, live check as
+before); editor pushed (35/35, canvas-moves).
