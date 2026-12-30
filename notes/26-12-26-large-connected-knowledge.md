@@ -249,3 +249,27 @@ Then, the last copies the two surfaces kept of the same thing, each now defined 
 (rkf-core 4.17.0 boardPlace), the plane's dot grid and arrowhead and each drawing as SVG (rkf-ui 0.20.0 drawings:
 CANVAS_BACKDROP, markShape / drawMark); the editor keeps only its page grid. Viewer redeployed (29/29, live check as
 before); editor pushed (35/35, canvas-moves).
+
+## Step 6 — a map's place, view and look (2026-12-30)
+
+Found: the editor (wity-app system-renderer) and the reader (viewer system-embed) each draw a map's frame their own
+way around the one painter, and differ — where a region's corners go, framing, arrowheads, pan/zoom. Under it, a
+map's place was two things at once: an asset on the earth kept lat/lon *and* x/y, the model holding the drawing's
+projection (setSpatial / reproject wrote drawn pixels into the assets; clearSpatial erased the map's space when its
+world map was turned off). Taking a map off the earth converted nothing: through MCP its assets fell to 0,0 and its
+regions' lat/lon were read as x/y.
+
+Two layers, one mapping between them (agreed with the user):
+- *Where a thing is* — in its map's own space, the only position kept: the earth (lat/lon) or a plane (x/y);
+  `coordFields` is that space, stored with the map. One space per map; a thoughtbook may hold maps of either.
+  A type's own coordFields only name where it keeps the two coordinates.
+- *Where it is drawn* — derived, never kept: a projection { project(a,b)→{x,y}, unproject(x,y)→{a,b} } from the
+  map's space to the drawing plane — the world map's when it is shown, else the earth's flat projection
+  (EARTH_PLANE), the identity for a plane. A drag is the same mapping back.
+- A change of space is one model operation that converts every position (assets, regions) once, through a
+  projection; given none (taken onto the earth through MCP), what has no place is reported unplaced, as now.
+
+Order: system-core (projection out of the model; EARTH_PLANE; the space change) → authoring's map.set off on it →
+ui-compute's placement and framing, pure and tested → system-ui's one map view (svg, arrowheads, ground, layers,
+pan/zoom, the world map) → a map's style vocabulary (initials today's colours), included by rkf-ui → the viewer and
+the editor on the view → time (§4.4).
