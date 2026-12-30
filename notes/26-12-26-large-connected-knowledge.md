@@ -373,3 +373,10 @@ Hosts: every app and site page carrying authoring is on 0.109.6 and deployed (ni
 of one model (system, workbook, matrix pages) have no History button yet — their boards' history plays in the viewer.
 A look's changes are the styles service's and are not in a board's history. Next: scripted reveals (graph events
 authored in the document; the viewer's card reveal moved onto graph-player), then presence recorded with a session.
+
+#### 6.2b — presence kept with a session's recording (done 2026-12-31)
+- Opt-in per session: the session creator's recording switch (startRecording/stopRecording) is the one consent; everyone in it is told, before joining and while in it.
+- Each person's own client keeps its own presence as graph events ({t, type, payload}; open types: presence:cursor, presence:cursor-gone, presence:select …) — sessions-presence's PresenceRecorder, driven by the shared Presence layer.
+- The sessions service keeps them with the recording (session-presence collection), within its stretches (recording.stretches {from,to}; a minute's grace after stopping); read by the recording's rule: the creator sees everyone's, anyone else their own.
+- Surfaces: design + video studios and the wity-app board editor all on the one presence layer (the editor's own cursor wire removed).
+- Not yet: replaying recorded presence beside a board's history; presence:select noted by the editor.
