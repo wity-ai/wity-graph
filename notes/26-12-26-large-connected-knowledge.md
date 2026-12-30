@@ -358,7 +358,18 @@ Done and live:
   lists). wity-mcp on authoring's ideatorBoardStore (gained board_history_read, history, and remix, which it lacked).
   Mati's list and wity-cli's domains on 0.109.3.
 
-Not yet: the hosts (chat, studios, sites) still run authoring 0.109.1 — their chats offer history once bumped, with the
-replay below. Next: a thought map's history from its records; replay on both canvases (folded acts → graph events →
-graph-player), with a timeline a reader plays; scripted reveals; presence recorded with a session. A look's changes
-are the styles service's and are not in a board's history yet.
+Replay (2026-12-30, later):
+- graph-player 0.3.1 (a played event carries its cause). authoring 0.109.4–0.109.6 board-acts.js: readActs, actEvents,
+  boardAfter, describeAct, and actTimeline — the timeline a reader plays, whatever draws it (the player and graph
+  library passed in: no dependency). rkf-ui 0.22 `./history` historyBar: the controls every surface shows (a change
+  back or forward, play, speed, close; who did what, when; its keys its own while shown); a changed card .rk-changed.
+- Viewer (live): a History button for whoever the board lets see it, played on its canvas where the reader looks.
+  Editor (wity-app): the same, shown over the editor in a read-only <rkf-editor> — the board being edited is never
+  loaded with a past state; `loadData(…, { view })` keeps where it is looked at.
+- A thought map's history is its records: its existing replay ("Replay how it was thought") plays its thoughts at the
+  times they were made; getHistory answers `from: 'records'` for one.
+
+Hosts: every app and site page carrying authoring is on 0.109.6 and deployed (nity held: another session's edit). The editors of boards
+of one model (system, workbook, matrix pages) have no History button yet — their boards' history plays in the viewer.
+A look's changes are the styles service's and are not in a board's history. Next: scripted reveals (graph events
+authored in the document; the viewer's card reveal moved onto graph-player), then presence recorded with a session.
