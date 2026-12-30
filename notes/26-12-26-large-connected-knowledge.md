@@ -221,3 +221,15 @@ them through this one layer. Then the viewer's canvas on it, compared screen by 
 the canvas suites); then the editor's. Found on the way: sectionGraph reads a section's own links only, not those
 kept on the document between cards of two sections — it reads them as the canvas does (rkf-core drawnLinks). Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
 partial reads and writes of a board (§1, step 3's design) wait for boards that need them.
+
+Done 2026-12-30, the packages: graph-ui-compute 0.3.0 — mountGraph({ nodes: { mount, update, unmount, changed } })
+puts nodes in a layer over the drawing (node-layer.js), each an element made once, as tall as drawn, that height fed
+to the links; mountGraph({ links }) hands links to what is given; view.layer / view.box / view.element. Every decision
+of the layer (what is made, told, ended, its order; where a node is on screen; its box; the links in sight) is
+node-plan.js's — pure, tested with node --test; the layer only carries it out and measures how tall a node is drawn,
+the one fact only a browser has (so no browser test there: pixels are checked once, at the surfaces, by card-box).
+Without the new options mountGraph is as it was (ideation-ui's tests on it). rkf-core 4.16.0 — boardGraph(doc), the
+board as drawn: every section's cards on one plane, each with its section, every drawnLinks link between two of them;
+sectionGraph built the same way, now with the document's links between its cards. ideation-ui 0.5.2 and system-ui
+0.30.4 take graph-ui-compute 0.3 too, so a surface on it carries one copy. Next: the viewer's canvas on it, then the
+editor's.
