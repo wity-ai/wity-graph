@@ -204,5 +204,20 @@ editor, Inter in the viewer — so one board's cards were of different heights o
 look says; the card sets it, so a font that inherits inherits the board's); the editor's handle is a tab above the
 card that takes no room; the viewer reads its canvas at the canvas's sizes and a card read as a page at a page's (as
 the editor); the Default preset no longer says inherit (vritti-ideator-styles migrate:preset-font). tests/card-box in
-wity-app and the viewer draw one board and assert the same box. Next: the canvas on mountGraph (§4.2). Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
+wity-app and the viewer draw one board and assert the same box. Next: the canvas on mountGraph (§4.2).
+
+The canvas on mountGraph (§4.2) — how, decided 2026-12-30 after tracing both. mountGraph draws a node as markup in a
+<foreignObject>, parsed and replaced when it draws differently, at a height given up front, its links graph-headless's
+out-to-in curves. A thoughtbook card is live HTML (a system map simulating, a machine, a board shown by reference)
+as tall as what it holds, its links rkf-ui's (facing sides, dashes, caps, labels, a look per role); and a
+<foreignObject> holding scrolling HTML and iframes is unreliable in Safari. Moved as it is, the canvas would lose all
+three. So mountGraph is brought up to it — each a capability of any graph, not a thoughtbook's:
+  1. an HTML node layer: a node a real element, placed in a layer panned and zoomed with the drawing, its height
+     measured (what links meet); foreignObject stays for nodes that are markup;
+  2. a node lifecycle: mount / update / unmount by uid — what a node holds made once, never re-parsed;
+  3. links drawn by what is given (rkf-ui's for a thoughtbook), graph-markup's when nothing is.
+The viewer's canvas and the editor's each place HTML cards over an SVG today, each its own way: both then place
+them through this one layer. Then the viewer's canvas on it, compared screen by screen (tests/card-box, relations,
+the canvas suites); then the editor's. Found on the way: sectionGraph reads a section's own links only, not those
+kept on the document between cards of two sections — it reads them as the canvas does (rkf-core drawnLinks). Not done here, and named: a thought map's own links are its thoughts' (VectorProp), not records yet;
 partial reads and writes of a board (§1, step 3's design) wait for boards that need them.
