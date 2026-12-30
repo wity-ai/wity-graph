@@ -292,3 +292,21 @@ authoring. Not deployed, waiting on others' uncommitted edits in those repos: ni
 landing pages (committed and pushed; deploy when those edits land).
 
 Next: 6.2 time (flow dots, a board's timeline), then step 7.
+
+### Step 6.2a done — what flows, on a map (live 2026-12-30)
+
+Found: only the site's system hero drew flow (its own painter, the source's first signal as the level, a frame loop);
+the editor and the reader showed a run's values (paintLive) but nothing moving on the lines.
+
+Now one way, on every surface: ui-compute 0.26.3 `flowLevel(rules, sourceState, features)` — what flows along a line is
+what the behaviour says (the source feature of its type's first influence rule), how much is the source's value along
+that feature's range; null where nothing is said to flow. system-ui 0.31.4–0.31.5 `view.flow(levelOf, { running })` —
+dots on the line's painted path, under the assets, dimmed with it, re-synced after every draw; pace changed in place
+(Web Animations), no frame loop or timer; standing while paused; still under reduced motion; the look's
+`system-map.flow`. The viewer and the editor call it beside paintLive; the editor's state keeps the running
+behaviour's influence (appliedInfluence) and which run was stopped (simStopped: a stopped run shows nothing of itself,
+even when drawn again — before, its values came back). Default look and the kept Default set system-map.flow.
+Suites: viewer test:system-flow, wity-app test:system-flow (Chrome; with and without motion).
+
+Left as it is: the site's system hero keeps its own painter (a demo; moving it onto the map view is a site change).
+Next: 6.2b — a board's own timeline (things appearing, a run's status, actors' cursors) played by its reader.
