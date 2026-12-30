@@ -311,30 +311,34 @@ Suites: viewer test:system-flow, wity-app test:system-flow (Chrome; with and wit
 Left as it is: the site's system hero keeps its own painter (a demo; moving it onto the map view is a site change).
 Next: 6.2b — a board's own timeline (things appearing, a run's status, actors' cursors) played by its reader.
 
-### Step 6.2b — a board's time as a stream of acts (decided with the user 2026-12-30)
+### Step 6.2b — a board's time: graph events, and the acts that cause them (decided with the user 2026-12-30)
 
 "A board's timeline" named three things: its history (how it came to be), a reveal its author scripts, and people's
-presence while working. Built as three features they conflate — a script shown as history, presence kept in the
-document. They are one thing from three sources: **acts**, DIAL's performatives (the L0 every assistant and agent
-already composes from), each by an actor, at a time, about elements of the graph.
+presence while working. First taken as one stream of DIAL acts — over-unified: a cursor or a scripted reveal is no
+deed, and forcing every occurrence into DIAL's eight performatives would close an open layer and couple L0 graph to L0
+exchange. Corrected the same day, on finding graph-headless already holds the graph's own time (SessionLog,
+ActorRegistry, PresenceState — wity-app's live cursors run on them). Two layers, joined by a link:
 
-- *Act* — `{ performative, actor, t, about, payload? }`: performative one of DIAL's (inform, ask, suggest, declare,
-  execute, acknowledge, delegate, phatic); actor `{ kind, id, name? }`; t epoch ms; about the element ids it concerns;
-  payload what it carries — for execute a change (dial-change's list of commands), for declare the state declared.
-  Named in wity-dial (@wity.ai/dial-act, pure) beside dial-change: an act carries a change, it is not one.
-- *Act stream* — any ordered list of acts. Its sources differ, nothing else: **recorded** (acts as performed — kept
-  where the server applies every change, the one place none is missed), **derived** (read from records that already
-  hold their times — a thought map's thoughts and runs: never copied into a log, one truth per fact), **scripted** (acts
-  to perform, written by an author — a recording and a script are the same kind, one captured, one written ahead),
-  **live** (presence: phatic acts — pointing, attending — passed through, kept only if a session is recorded, never in
-  the document). Streams compose by merging; a reader may replay one actor's, or what concerns one card.
-- *A recorded log* opens with a declare act holding the board as it was when recording began (DIAL's act for a stated
-  context); each applied change is an execute act carrying its change. The board at time t: the declared start with
-  every change up to t applied by the same applyBoard the server runs. Boards before recording start at their first act.
+- *Graph events* (graph layer, open types) — whatever happens on a graph over time: data changed, a node appearing, a
+  cursor, a selection, a reveal's step, a simulation's tick. SessionLog's `{ id, type, actorId, t, payload }` — and
+  graph-player's input, the same shape (time named `t` in both; SessionLog's `timestamp` still read). Presence and
+  scripted reveals are sources of these; none pretends to be a speech act.
+- *Acts* (DIAL layer, @wity.ai/dial-act 0.2) — deeds: `{ id?, performative, actor, t, about, payload? }` — a change
+  executed (payload: dial-change's steps), a state declared (the editor's whole-document save is one: it states the
+  board as it now is), something said or asked. Kept where deeds are done: the board's server records each applied
+  change. A thought map's acts are read from its thoughts' and runs' own records, never copied (one truth per fact).
+- *The link* — an event a deed caused names it: `cause` (the act's id). Either way can then be followed without either
+  layer knowing the other's vocabulary: what a proposal changed, one person's deeds replayed, which conversation led
+  to a card, who was present when something was decided. Events with no act (presence, reveals) and acts touching no
+  graph (a conversation turn) both stay valid.
+- *History replay* — the board at t: the latest declared state up to t, then every executed change after it, applied
+  by the same applyBoard the server runs; played, it yields graph events (with their cause) for the canvases.
+  A declare is kept as what changed since the state before it (an encoding of storage, not a different act).
 - *Who sees a board's history*: the author's setting on that chain of thought, changeable at any time (editors only,
   readers, readers without names) — never hardcoded. Unset: editors only.
 
-Order: dial-act (shape, check, merge, upTo) → the ideator records (an act log per board; changeBoard appends; the
-history setting beside sharing; a read that honours it) → authoring's command to set who sees it → a thought map's
-derived stream → replay on both canvases (graph-player plays a stream; a board folds execute acts) → scripted reveals
-→ presence.
+Order: graph events' one shape (`t` in SessionLog and graph-player) → the ideator records acts (an act log per board,
+appended where changes and saves are applied; declares as deltas; the history setting beside sharing; a read that
+honours it) → authoring's command to set who sees it → a thought map's acts read from its records → replay on both
+canvases (acts → graph events → graph-player) → scripted reveals (graph events authored in the document) → presence
+recorded with a session, where wanted.
