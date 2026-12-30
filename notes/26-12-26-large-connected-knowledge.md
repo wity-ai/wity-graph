@@ -379,4 +379,6 @@ authored in the document; the viewer's card reveal moved onto graph-player), the
 - Each person's own client keeps its own presence as graph events ({t, type, payload}; open types: presence:cursor, presence:cursor-gone, presence:select …) — sessions-presence's PresenceRecorder, driven by the shared Presence layer.
 - The sessions service keeps them with the recording (session-presence collection), within its stretches (recording.stretches {from,to}; a minute's grace after stopping); read by the recording's rule: the creator sees everyone's, anyone else their own.
 - Surfaces: design + video studios and the wity-app board editor all on the one presence layer (the editor's own cursor wire removed).
-- Not yet: replaying recorded presence beside a board's history; presence:select noted by the editor.
+- The creator's switch is the presence layer's (sessions-presence 0.6 setRecording/canRecord): studios and editor alike. The editor notes presence:select { ids }.
+- Replay (done 2026-12-31): authoring 0.110 sessionTimeline — a recorded stretch played in its own time: the board folded to its start, its acts at their moments, presence folded into a graph-headless PresenceState (so the live cursor overlay draws it). The service says a recording's stretches (getRecording). wity-app's History view offers them beside the board's history (rkf-ui 0.23 historyBar clock).
+- Not yet: selections drawn in a replay (they are kept and folded, not drawn); the viewer offers no sessions (readers are not in them).
