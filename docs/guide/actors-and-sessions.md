@@ -121,7 +121,7 @@ session.record({
   type:      'cursor:moved',
   actorId:   'user-ankur',
   payload:   { x: 420, y: 310 },      // SVG space
-  timestamp: Date.now(),
+  t:         Date.now(),
 });
 
 // Selection change
@@ -136,8 +136,18 @@ session.record({
   type:      'cursor:moved',
   actorId:   'user-priya',             // remote actor
   payload:   { x: 180, y: 95 },
-  timestamp: remoteEvent.timestamp,    // preserve the original timestamp
+  t:         remoteEvent.t,            // keep when it happened there
 });
+
+// A change a deed made — it names the act that caused it (@wity.ai/dial-act: a change executed, a state declared).
+// Most events have no cause: a cursor, a reveal, a tick are the graph's own time, performed by no one.
+session.record({
+  type:    'nodes:changed',
+  actorId: 'user-ankur',
+  payload: { uids: ['node-1'] },
+  cause:   'act-42',
+});
+session.getEvents({ cause: 'act-42' });   // what that act changed
 
 // Application-defined events — any type string is accepted
 session.record({
@@ -274,7 +284,7 @@ const capture = bindCursorCapture(svgEl, panZoomState, {
       type:    'cursor:moved',
       actorId: currentActorId,
       payload: { x, y },
-      timestamp,
+      t: timestamp,
     });
 
     // Or update presence directly without logging (no history)
@@ -305,7 +315,7 @@ Local actor:
 
 Remote actors:
   WebSocket message received
-    → session.record({ type: 'cursor:moved', actorId: remoteId, payload: { x, y }, timestamp })
+    → session.record({ type: 'cursor:moved', actorId: remoteId, payload: { x, y }, t })
     → PresenceState receives 'session:event'
     → PresenceState.updateCursor() called internally
     → 'presence:updated' emitted

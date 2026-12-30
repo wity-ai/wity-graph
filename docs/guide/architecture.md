@@ -165,7 +165,7 @@ store.clear();
 
 | Event | Payload |
 |---|---|
-| `session:event` | The recorded event object `{ id, type, actorId, timestamp, payload }` |
+| `session:event` | The recorded event object `{ id, type, actorId, t, payload, cause? }` |
 
 ### PresenceState events
 
