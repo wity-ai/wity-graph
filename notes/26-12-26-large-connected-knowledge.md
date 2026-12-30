@@ -233,3 +233,15 @@ board as drawn: every section's cards on one plane, each with its section, every
 sectionGraph built the same way, now with the document's links between its cards. ideation-ui 0.5.2 and system-ui
 0.30.4 take graph-ui-compute 0.3 too, so a surface on it carries one copy. Next: the viewer's canvas on it, then the
 editor's.
+
+Done 2026-12-30, both canvases on it (step 5.2 complete). graph-ui-compute 0.3.1–0.3.2: the host's pan/zoom state,
+selectable / contextMenu off for a surface that owns them, nodes.attached (styles reach a node before it is measured),
+view.place (a node moved or sized by the host, its links following), view.layer(name, { over }), view.nodes; a link
+drawer told why it draws (moved: routes only); the node layer is no scroll box (a scroll that brings a card into view
+moves the drawing with it — found by the viewer's embed-views). rkf-ui 0.19.1 graphLinks: a board's links from the
+graph's edges, the one drawing both surfaces use. The viewer (deployed; 29/29) and the editor (pushed, to deploy;
+35/35 and the new canvas-moves) draw a board as one mountGraph graph of boardGraph: each card a node whose element is
+the surface's own card, made once; what each removed — its own pan/zoom binding, per-card placement
+(setScreenTransform), ResizeObservers, link ends and path scheduling — is now in one place. Live: a canvas board's
+cards in the node layer, every link meeting its card, no errors. Left, named: the thought map (ideation-ui) still draws
+its nodes as markup — kept, it holds no live content; moving it onto the node layer is a choice for when it does.
