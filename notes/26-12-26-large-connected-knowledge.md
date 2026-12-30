@@ -273,3 +273,22 @@ Order: system-core (projection out of the model; EARTH_PLANE; the space change) 
 ui-compute's placement and framing, pure and tested → system-ui's one map view (svg, arrowheads, ground, layers,
 pan/zoom, the world map) → a map's style vocabulary (initials today's colours), included by rkf-ui → the viewer and
 the editor on the view → time (§4.4).
+
+### Step 6 done — live 2026-12-30
+
+Released: system-core 0.31.0 (moveToSpace; projection out of the model), system-ui-compute 0.26.0–0.26.2 (placement,
+EARTH_PLANE, frameOf/fitTo, dataAt, every region's drawn points, aspect lanes too), system-ui 0.31.0–0.31.3
+(mountSystemMap: one map view — svg in flow, per-view arrowheads, ground, layers, pan/zoom on the canvas only, the
+world map, holdGround, seenAt; MAP_VARIABLES / MAP_STYLE_VOCABULARY; a painter with no fixed colours),
+graph-ui-compute 0.3.3 (bindPanZoom pans), authoring 0.109.0/0.109.1, rkf-ui 0.21.0 (the thoughtbook vocabulary
+includes system-map). The viewer and the editor draw through the one view; their own frames removed.
+
+On it: wity-mcp, vritti-ideator, vritti-ideator-styles (npm ci on the servers, restarted, online); the styles seed's
+Default sets system-map.* (label in its ink, plates on its card surface and rule — Technical follows), and the kept
+Default took them by migrate:preset-tokens (22 tokens, logged, rollback-able). wity-cli's thoughtbook domain, Mati's
+list (gen-dial sage, applied, read back). Every host on authoring 0.109.1, deployed: the chat, the four studios, brand
+studio + content planner, all seven agent-studio apps, streams, support, and each website page whose bundle carries
+authoring. Not deployed, waiting on others' uncommitted edits in those repos: nity's three pages, the video-studio
+landing pages (committed and pushed; deploy when those edits land).
+
+Next: 6.2 time (flow dots, a board's timeline), then step 7.
