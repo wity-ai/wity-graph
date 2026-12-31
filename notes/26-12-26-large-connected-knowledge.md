@@ -151,7 +151,8 @@ are rkf-ui's.
    timeline (things appearing, a run's status, actors' cursors) played by its reader. Motion on lines (flow dots at the
    pace of what flows) in the map painter.
 5. *Small, found on the way* — a markdown table in a card renders as one paragraph; a map embed opens unframed with its
-   metrics open in the editor; diagram groups default to yellow; a map box under 32px is refused.
+   metrics open in the editor; diagram groups default to yellow; a map box under 32px is refused. (Done 2026-12-31 —
+   see "§4.5 done" at the end.)
 
 ## Order
 
@@ -385,3 +386,27 @@ authored in the document; the viewer's card reveal moved onto graph-player), the
 - History on every board page (done 2026-12-31): wity-app's shared page owns toggleHistory; one-model boards drawn by authoring 0.111 standaloneBoardDoc (moved from the viewer: one way everywhere).
 - Read-only embeds (done 2026-12-31): a read-only thoughtbook passes readonly to each embed — map without tools, workbook as read, matrix/table via workbook-ui's read drawings, simulation in its viewer mode.
 - Not yet: look changes are not in a board's history; the viewer offers no sessions (readers are not in them).
+
+### §4.5 done (2026-12-31)
+
+- *A table* — its home is a table embed, never HTML in a text block (the untracked design note
+  wity-rkf/docs/guide/formulas-and-tables.md, §2, built). rkf-core 4.18.1: markdown's and HTML's tables are a table to
+  make (TABLE_SOURCE: columns, rows, each cell's markdown), refused by normalizeBlocks so a route that forgets fails.
+  authoring 0.112.0 tableBlocks makes it a table embed (columns from the header, a number column when every cell is a
+  number, formatting kept; in a callout, after it); card.add / card.update use it, and the app's paste the same
+  function (createAuthoring().tableBlocks). Pasted into a row's cell (no embeds there), a table stays its text.
+  rkf-core 4.19.0 checkEditedBlocks: an edit (block.insert / block.update / a card's blocks) never puts a table's
+  markup in a text block; reading and undo are not checked. The 8 tables stored broken on 5 boards were made table
+  embeds by their owner's commands (board_apply, dry-run first against each board's document: same place, the
+  columns and rows card.add makes, nothing else changed), so each repair is an act in its history;
+  migrate:board-tables-check finds none now.
+- *Diagrams in the look* — rkf-ui 0.24.0 lookedSource: a diagram's colours and font from the look's tokens where it is
+  drawn (a source with its own theme keeps it); 0.25.0 redrawDiagrams(root), which the editor calls on each card when
+  the look's CSS changes (whiteboard-renderer #applyStyle → ContentCard.restyle).
+- *A map in a card* (wity-app) — no floating key metrics over it; its frame says what it holds (contentsText), as the
+  viewer's; read-only, its title is not typed in; the map's tool column never taller than its map (it scrolled over
+  the frame and the cards below on a short one).
+- *A map box under 32px* — refused on purpose, with its reason ("height is a number from 32 to 400": one line of
+  label); system-ui-compute's validateTypeStyle. No change.
+- Not done here: formulas in a sentence (§1 of that design note) — the guide's rule (Unicode in a sentence, $$ on a
+  line) stands.
